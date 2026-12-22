@@ -4,6 +4,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -26,3 +29,12 @@ jobs:
         with:
           name: PSC-Browser-APK
           path: app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk PSC-Browser.apk
+          gh release create "v1.${{ github.run_number }}" PSC-Browser.apk \
+            --title "PSC Browser v1.${{ github.run_number }}" \
+            --notes "PSC Thulasi in a small browser with a touch mouse pointer. One finger drag moves the pointer, tap clicks, two fingers scroll."
