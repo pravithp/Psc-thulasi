@@ -134,6 +134,12 @@ public class MainActivity extends Activity {
         pointer.setDark(true);
     }
 
+    private void onUserScroll() {
+        setCollapsed(true);
+        handler.removeCallbacks(expandRun);
+        handler.postDelayed(expandRun, 700);
+    }
+
     /** Scrolling: pill shrinks into a small round Back button on the left. Stops: it grows back. */
     private void setCollapsed(boolean c) {
         if (c == collapsed) return;
@@ -259,10 +265,30 @@ public class MainActivity extends Activity {
         });
         web.setOnScrollChangeListener((v, x, y, ox, oy) -> {
             if (Math.abs(y - oy) + Math.abs(x - ox) < 2) return;
-            setCollapsed(true);
-            handler.removeCallbacks(expandRun);
-            handler.postDelayed(expandRun, 700);
+            onUserScroll();
         });
+        // Also react to finger drags, for pages that scroll inside their own boxes
+        final float[] down = new float[2];
+        web.setOnTouchListener((v, e) -> {
+            switch (e.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    down[0] = e.getX();
+                    down[1] = e.getY();
+                    break;
+                case MotionEvent.ACTION_MOVE:
+                    if (Math.abs(e.getY() - down[1]) > dp(10) || Math.abs(e.getX() - down[0]) > dp(10)) onUserScroll();
+                    break;
+                case MotionEvent.ACTION_UP:
+                case MotionEvent.ACTION_CANCEL:
+                    if (collapsed) {
+                        handler.removeCallbacks(expandRun);
+                        handler.postDelayed(expandRun, 700);
+                    }
+                    break;
+            }
+            return false;
+        });
+        pointer.onScroll = this::onUserScroll;
 
         navBack.setOnClickListener(v -> { if (web.canGoBack()) web.goBack(); });
         bubble.setOnClickListener(v -> { if (web.canGoBack()) web.goBack(); });
@@ -305,14 +331,14 @@ public class MainActivity extends Activity {
         if (web.canGoBack()) web.goBack(); else super.onBackPressed();
     }
 
-    /** Logo-matching loader: green leaf with veins, breathing, inside a rotating arc. */
+    /** Loader: a leaf (like the leaf-in-wind emoji) swaying and tumbling, with wind lines blowing past. */
     static class LeafLoader extends View {
         private final Paint leaf = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint vein = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Paint ring = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Paint ringBg = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint wind = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint scrim = new Paint();
         private final Path leafPath = new Path();
+        private final Path windPath = new Path();
         private final android.animation.ValueAnimator anim = android.animation.ValueAnimator.ofFloat(0f, 1f);
         private float t;
 
@@ -322,27 +348,23 @@ public class MainActivity extends Activity {
             vein.setColor(Color.parseColor("#0E3B2E"));
             vein.setStyle(Paint.Style.STROKE);
             vein.setStrokeCap(Paint.Cap.ROUND);
-            ring.setColor(Color.parseColor("#6FCF78"));
-            ring.setStyle(Paint.Style.STROKE);
-            ring.setStrokeCap(Paint.Cap.ROUND);
-            ringBg.setColor(Color.parseColor("#22343B30"));
-            ringBg.setStyle(Paint.Style.STROKE);
+            wind.setColor(Color.parseColor("#6FCF78"));
+            wind.setStyle(Paint.Style.STROKE);
+            wind.setStrokeCap(Paint.Cap.ROUND);
             scrim.setColor(Color.parseColor("#D90B0F0E"));
-            anim.setDuration(1600);
+            anim.setDuration(2200);
             anim.setRepeatCount(android.animation.ValueAnimator.INFINITE);
             anim.setInterpolator(new android.view.animation.LinearInterpolator());
             anim.addUpdateListener(a -> { t = (float) a.getAnimatedValue(); invalidate(); });
-            // leaf outline, same egg shape as the logo (unit size, centred on 0,0)
-            for (int i = 0; i <= 180; i += 3) {
-                double r = Math.toRadians(i);
-                float x = (float) (Math.sin(r) * 0.38), y = (float) (-Math.cos(r) * 0.5);
-                if (i == 0) leafPath.moveTo(x, y); else leafPath.lineTo(x, y);
-            }
-            for (int i = 180; i >= 0; i -= 3) {
-                double r = Math.toRadians(i);
-                leafPath.lineTo((float) (-Math.sin(r) * 0.38), (float) (-Math.cos(r) * 0.5));
-            }
+            // pointed leaf, unit size, centred on 0,0
+            leafPath.moveTo(0f, -0.5f);
+            leafPath.cubicTo(0.48f, -0.3f, 0.48f, 0.25f, 0f, 0.5f);
+            leafPath.cubicTo(-0.48f, 0.25f, -0.48f, -0.3f, 0f, -0.5f);
             leafPath.close();
+            // one wind swoosh, drawn from x=0 to x=1 (unit width)
+            windPath.moveTo(0f, 0f);
+            windPath.cubicTo(0.3f, -0.35f, 0.6f, 0.35f, 0.85f, 0f);
+            windPath.cubicTo(0.95f, -0.12f, 1f, -0.02f, 0.97f, 0.06f);
         }
 
         void show() {
@@ -365,40 +387,60 @@ public class MainActivity extends Activity {
             c.drawRect(0, 0, getWidth(), getHeight(), scrim);
             float cx = getWidth() / 2f, cy = getHeight() / 2f;
             float d = getResources().getDisplayMetrics().density;
-            float size = 84 * d;
-            float rr = size * 0.95f;
-            float sw = 4 * d;
+            float tau = (float) (2 * Math.PI);
 
-            ring.setStrokeWidth(sw);
-            ringBg.setStrokeWidth(sw);
-            c.drawCircle(cx, cy, rr, ringBg);
-            float start = t * 360f;
-            float sweep = 70f + 50f * (float) Math.sin(t * 2 * Math.PI);
-            c.drawArc(cx - rr, cy - rr, cx + rr, cy + rr, start, sweep, false, ring);
+            // wind lines sliding left to right, fading in and out
+            wind.setStrokeWidth(3 * d);
+            float[] ys = {-46f, -8f, 34f};
+            float[] ph = {0f, 0.33f, 0.66f};
+            float[] len = {90f, 120f, 80f};
+            for (int k = 0; k < 3; k++) {
+                float p = (t * 1.0f + ph[k]) % 1f;
+                float x0 = cx - 120 * d + p * 150 * d;
+                float a = (float) Math.sin(Math.PI * p);
+                wind.setAlpha((int) (200 * a));
+                Path w = new Path();
+                windPath.transform(scaleMatrix(len[k] * d, 14 * d, x0, cy + ys[k] * d), w);
+                wind.setStrokeWidth(3 * d);
+                c.drawPath(w, wind);
+            }
 
-            float breathe = 0.92f + 0.08f * (float) Math.sin(t * 2 * Math.PI * 2);
+            // leaf: sways, bobs and tumbles
+            float sway = (float) Math.sin(t * tau);
+            float bob = (float) Math.sin(t * tau * 2);
+            float angle = -35f + 22f * sway;
+            float size = 78 * d;
             c.save();
-            c.translate(cx, cy);
-            c.scale(size * breathe, size * breathe);
+            c.translate(cx + 20 * d * sway, cy + 7 * d * bob);
+            c.rotate(angle);
+            c.scale(size * 0.62f, size);
             c.drawPath(leafPath, leaf);
             c.restore();
 
             c.save();
-            c.translate(cx, cy);
-            float s = size * breathe;
-            vein.setStrokeWidth(3 * d);
-            c.drawLine(0, -0.46f * s, 0, 0.42f * s, vein);
-            vein.setStrokeWidth(2 * d);
-            for (float k : new float[]{-0.22f, -0.04f, 0.14f}) {
-                c.drawLine(0, (k + 0.14f) * s, 0.2f * s, k * s, vein);
-                c.drawLine(0, (k + 0.14f) * s, -0.2f * s, k * s, vein);
+            c.translate(cx + 20 * d * sway, cy + 7 * d * bob);
+            c.rotate(angle);
+            vein.setStrokeWidth(2.5f * d);
+            c.drawLine(0, -0.44f * size, 0, 0.4f * size, vein);
+            vein.setStrokeWidth(1.8f * d);
+            for (float k : new float[]{-0.22f, -0.02f, 0.18f}) {
+                c.drawLine(0, (k + 0.14f) * size, 0.13f * size, k * size, vein);
+                c.drawLine(0, (k + 0.14f) * size, -0.13f * size, k * size, vein);
             }
             c.restore();
+        }
+
+        private static android.graphics.Matrix scaleMatrix(float sx, float sy, float tx, float ty) {
+            android.graphics.Matrix m = new android.graphics.Matrix();
+            m.setScale(sx, sy);
+            m.postTranslate(tx, ty);
+            return m;
         }
     }
 
     /** Transparent layer: pointer teleports to the touch, tap clicks there, two fingers scroll. */
     static class PointerLayer extends View {
+        Runnable onScroll;
         private final WebView web;
         private float px = -100, py = -100;
         private float downX, downY;
@@ -475,6 +517,7 @@ public class MainActivity extends Activity {
                     if (twoFinger && e.getPointerCount() >= 2) {
                         float midY = (e.getY(0) + e.getY(1)) / 2f;
                         web.scrollBy(0, (int) (lastMidY - midY));
+                        if (onScroll != null) onScroll.run();
                         lastMidY = midY;
                     } else if (!twoFinger) {
                         if (Math.abs(e.getX() - downX) > 12 || Math.abs(e.getY() - downY) > 12) moved = true;
