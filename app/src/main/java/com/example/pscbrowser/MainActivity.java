@@ -5,7 +5,6 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
-import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -32,6 +31,7 @@ import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
+import android.widget.Toast;
 
 public class MainActivity extends Activity {
 
@@ -44,8 +44,8 @@ public class MainActivity extends Activity {
     private ProgressBar progress;
     private PointerLayer pointer;
     private LinearLayout column, bar;
-    private ImageButton back, reload, home, theme;
-    private boolean dark;
+    private ImageButton back, reload, home, mode;
+    private boolean pointerOn = true;
     private SharedPreferences prefs;
 
     private int dp(int v) {
@@ -75,6 +75,7 @@ public class MainActivity extends Activity {
 
     @SuppressWarnings("deprecation")
     private void applyTheme() {
+        final boolean dark = true;
         int bg = dark ? Color.parseColor("#0B0F0E") : Color.parseColor("#F4F7F6");
         int barBg = dark ? Color.parseColor("#141B19") : Color.WHITE;
         int pill = dark ? Color.parseColor("#222E2A") : Color.parseColor("#E8EFEC");
@@ -90,10 +91,9 @@ public class MainActivity extends Activity {
         urlBox.setBackground(g);
         urlBox.setTextColor(text);
         urlBox.setHintTextColor(hint);
-        for (ImageButton b : new ImageButton[]{back, reload, home, theme}) {
+        for (ImageButton b : new ImageButton[]{back, reload, home, mode}) {
             b.setColorFilter(text, PorterDuff.Mode.SRC_IN);
         }
-        theme.setImageResource(dark ? R.drawable.ic_sun : R.drawable.ic_moon);
         progress.setProgressTintList(ColorStateList.valueOf(accent));
         pointer.setDark(dark);
 
@@ -121,9 +121,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         prefs = getSharedPreferences("psc", MODE_PRIVATE);
-        boolean systemDark = (getResources().getConfiguration().uiMode
-            & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-        dark = prefs.getBoolean("dark", systemDark);
+        pointerOn = prefs.getBoolean("pointer", true);
 
         column = new LinearLayout(this);
         column.setOrientation(LinearLayout.VERTICAL);
@@ -137,7 +135,7 @@ public class MainActivity extends Activity {
         back = iconButton(R.drawable.ic_back);
         reload = iconButton(R.drawable.ic_refresh);
         home = iconButton(R.drawable.ic_home);
-        theme = iconButton(R.drawable.ic_moon);
+        mode = iconButton(R.drawable.ic_mouse);
 
         urlBox = new EditText(this);
         urlBox.setSingleLine(true);
@@ -153,7 +151,7 @@ public class MainActivity extends Activity {
         bar.addView(reload);
         bar.addView(home);
         bar.addView(urlBox, ulp);
-        bar.addView(theme);
+        bar.addView(mode);
         column.addView(bar, new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, dp(54)));
 
@@ -205,10 +203,10 @@ public class MainActivity extends Activity {
         back.setOnClickListener(v -> { if (web.canGoBack()) web.goBack(); });
         reload.setOnClickListener(v -> web.reload());
         home.setOnClickListener(v -> web.loadUrl(START_URL));
-        theme.setOnClickListener(v -> {
-            dark = !dark;
-            prefs.edit().putBoolean("dark", dark).apply();
-            applyTheme();
+        mode.setOnClickListener(v -> {
+            pointerOn = !pointerOn;
+            prefs.edit().putBoolean("pointer", pointerOn).apply();
+            applyPointerMode();
         });
         urlBox.setOnEditorActionListener((v, id, ev) -> {
             go(urlBox.getText().toString());
@@ -217,7 +215,16 @@ public class MainActivity extends Activity {
 
         setContentView(column);
         applyTheme();
+        applyPointerMode();
         web.loadUrl(START_URL);
+    }
+
+    /** Pointer on = touchpad-style desktop control. Pointer off = normal touch browsing. */
+    private void applyPointerMode() {
+        pointer.setVisibility(pointerOn ? View.VISIBLE : View.GONE);
+        mode.setImageResource(pointerOn ? R.drawable.ic_mouse : R.drawable.ic_touch);
+        mode.setAlpha(pointerOn ? 1f : 0.6f);
+        Toast.makeText(this, pointerOn ? "Pointer on" : "Pointer off: normal touch", Toast.LENGTH_SHORT).show();
     }
 
     @Override
