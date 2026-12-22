@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home</title>
+<style>
+:root{--bg:#0b0f0e;--card:#141b19;--line:#26312d;--text:#e6edea;--mute:#8fa39b;--acc:#6fcf78}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 system-ui,sans-serif;padding:44px 16px 140px}
+header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+header img{width:56px;height:56px;border-radius:14px}
+h1{font-size:22px;margin:0}
+header p{margin:2px 0 0;color:var(--mute);font-size:13px}
+.field{display:flex;gap:8px;margin:10px 0}
+input{flex:1;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:999px;color:var(--text);font-size:15px;padding:13px 18px;outline:none}
+input:focus{border-color:var(--acc)}
+button{background:var(--acc);color:#0b0f0e;border:0;border-radius:999px;font-weight:700;font-size:15px;padding:0 20px}
+h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:26px 4px 10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+a.card{display:flex;flex-direction:column;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;text-decoration:none;color:inherit;min-height:104px}
+a.card:active{background:#1d2824;border-color:var(--acc)}
+.badge{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-weight:800;font-size:14px;color:#0b0f0e}
+.name{font-weight:650;font-size:15px}
+.desc{color:var(--mute);font-size:12.5px}
+.none{display:none;color:var(--mute);text-align:center;margin-top:30px}
+</style></head><body>
+<header><img src="logo.png" alt=""><div><h1>PSC Thulasi</h1><p>Jobs and notifications, one tap away</p></div></header>
+
+<div class="field"><input id="q" type="search" placeholder="Search sites" autocomplete="off"></div>
+<form class="field" id="go"><input id="addr" type="url" inputmode="url" placeholder="Open any address" autocomplete="off"><button>Go</button></form>
+
+<div id="list"></div>
+<div class="none" id="none">No site matches</div>
+
+<script>
+const G=[
+ ["Kerala PSC","#6fcf78",[
+  ["Thulasi Login / Apply","TH","https://thulasi.psc.kerala.gov.in/thulasi/","Profile, apply, status"],
+  ["Kerala PSC Home","KP","https://www.keralapsc.gov.in/","Official website"],
+  ["PSC Notifications","N","https://www.keralapsc.gov.in/notifications","New vacancies"],
+  ["PSC Latest Updates","L","https://www.keralapsc.gov.in/latest","Lists, results, news"]]],
+ ["Central jobs","#7fb8ff",[
+  ["SSC Home","SS","https://ssc.gov.in/","Staff Selection Commission"],
+  ["SSC Latest News","SN","https://ssc.nic.in/Portal/LatestNews","Notices and dates"],
+  ["UPSC Home","UP","https://upsc.gov.in/","Civil services and more"],
+  ["UPSC Recruitment","UR","https://www.upsc.gov.in/recruitment-notices","Recruitment notices"],
+  ["UPSC Exam Calendar","UC","https://upsc.gov.in/examination-calendar/","Yearly schedule"],
+  ["UPSC Press Releases","UN","https://www.upsc.gov.in/press-releases/","Official releases"],
+  ["Railway RRB Apply","RR","https://www.rrbapply.gov.in/","Railway recruitment"],
+  ["NTA","NT","https://nta.ac.in/","National Testing Agency"]]],
+ ["Banking","#ffc857",[
+  ["IBPS","IB","https://www.ibps.in/","Bank exams"],
+  ["SBI Careers","SB","https://sbi.co.in/web/careers","State Bank jobs"],
+  ["RBI Opportunities","RB","https://opportunities.rbi.org.in/","Reserve Bank jobs"]]],
+ ["Job portals","#ff9bd2",[
+  ["Employment News","EN","https://www.employmentnews.gov.in/","Weekly job news"],
+  ["National Career Service","NC","https://www.ncs.gov.in/","Government job portal"]]]
+];
+const list=document.getElementById('list');
+G.forEach(([title,color,items])=>{
+  const s=document.createElement('section');
+  s.innerHTML='<h2>'+title+'</h2><div class="grid"></div>';
+  const grid=s.querySelector('.grid');
+  items.forEach(([n,b,u,d])=>{
+    const a=document.createElement('a');a.className='card';a.href=u;
+    a.dataset.s=(n+' '+d+' '+title).toLowerCase();
+    a.innerHTML='<div class="badge" style="background:'+color+'">'+b+'</div><div class="name">'+n+'</div><div class="desc">'+d+'</div>';
+    grid.appendChild(a);
+  });
+  list.appendChild(s);
+});
+document.getElementById('q').addEventListener('input',e=>{
+  const t=e.target.value.trim().toLowerCase();let any=false;
+  document.querySelectorAll('section').forEach(sec=>{
+    let vis=false;
+    sec.querySelectorAll('a.card').forEach(c=>{const m=!t||c.dataset.s.includes(t);c.style.display=m?'':'none';if(m)vis=true});
+    sec.style.display=vis?'':'none';if(vis)any=true;
+  });
+  document.getElementById('none').style.display=any?'none':'block';
+});
+document.getElementById('go').addEventListener('submit',e=>{
+  e.preventDefault();let u=document.getElementById('addr').value.trim();
+  if(!u)return;if(!/^[a-z]+:\/\//i.test(u))u='https://'+u;location.href=u;
+});
+</script></body></html>

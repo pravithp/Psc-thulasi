@@ -34,7 +34,7 @@ import android.widget.Toast;
 
 public class MainActivity extends Activity {
 
-    private static final String START_URL = "https://thulasi.psc.kerala.gov.in/thulasi/";
+    private static final String START_URL = "file:///android_asset/home.html";
     private static final String DESKTOP_UA =
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
     private static final int BG = Color.parseColor("#0B0F0E");
@@ -44,7 +44,7 @@ public class MainActivity extends Activity {
     private WebView web;
     private ProgressBar progress;
     private PointerLayer pointer;
-    private LinearLayout pill, navBack, navReload, navHome, navSites, navMode;
+    private LinearLayout pill, navBack, navReload, navHome, navMode;
     private FrameLayout bubble;
     private ImageView modeIcon;
     private TextView modeLabel;
@@ -78,7 +78,7 @@ public class MainActivity extends Activity {
         TypedValue tvv = new TypedValue();
         getTheme().resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, tvv, true);
         item.setForeground(getDrawable(tvv.resourceId));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(60), ViewGroup.LayoutParams.MATCH_PARENT);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(68), ViewGroup.LayoutParams.MATCH_PARENT);
         lp.setMargins(dp(2), dp(5), dp(2), dp(5));
         item.setLayoutParams(lp);
         if (iconOut != null) iconOut[0] = iv;
@@ -203,14 +203,12 @@ public class MainActivity extends Activity {
         navBack = navItem(R.drawable.ic_back, "Back", null, null);
         navReload = navItem(R.drawable.ic_refresh, "Refresh", null, null);
         navHome = navItem(R.drawable.ic_home, "Home", null, null);
-        navSites = navItem(R.drawable.ic_apps, "Sites", null, null);
         navMode = navItem(R.drawable.ic_mouse, "Pointer", io, lo);
         modeIcon = io[0];
         modeLabel = lo[0];
         pill.addView(navBack);
         pill.addView(navReload);
         pill.addView(navHome);
-        pill.addView(navSites);
         pill.addView(navMode);
         FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.WRAP_CONTENT, dp(66), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
@@ -260,7 +258,6 @@ public class MainActivity extends Activity {
         bubble.setOnClickListener(v -> { if (web.canGoBack()) web.goBack(); });
         navReload.setOnClickListener(v -> web.reload());
         navHome.setOnClickListener(v -> web.loadUrl(START_URL));
-        navSites.setOnClickListener(v -> showSites());
         navMode.setOnClickListener(v -> {
             pointerOn = !pointerOn;
             prefs.edit().putBoolean("pointer_v2", pointerOn).apply();
@@ -283,53 +280,6 @@ public class MainActivity extends Activity {
         applyWebDark();
         applyPointerMode();
         web.loadUrl(START_URL);
-    }
-
-    private static final String[][] SITES = {
-        {"PSC Thulasi (apply / login)", START_URL},
-        {"Kerala PSC  -  Home", "https://www.keralapsc.gov.in/"},
-        {"Kerala PSC  -  Notifications", "https://www.keralapsc.gov.in/notifications"},
-        {"Kerala PSC  -  Latest updates", "https://www.keralapsc.gov.in/latest"},
-        {"SSC  -  Home", "https://ssc.gov.in/"},
-        {"SSC  -  Latest news and notices", "https://ssc.nic.in/Portal/LatestNews"},
-        {"UPSC  -  Home", "https://upsc.gov.in/"},
-        {"UPSC  -  Recruitment notices", "https://www.upsc.gov.in/recruitment-notices"},
-        {"UPSC  -  Exam calendar", "https://upsc.gov.in/examination-calendar/"},
-        {"UPSC  -  Press releases", "https://www.upsc.gov.in/press-releases/"},
-        {"Open another address...", ""},
-    };
-
-    private void showSites() {
-        String[] names = new String[SITES.length];
-        for (int i = 0; i < SITES.length; i++) names[i] = SITES[i][0];
-        new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle("Sites")
-            .setItems(names, (d, which) -> {
-                if (SITES[which][1].isEmpty()) askAddress(); else web.loadUrl(SITES[which][1]);
-            })
-            .show();
-    }
-
-    private void askAddress() {
-        final android.widget.EditText in = new android.widget.EditText(this);
-        in.setSingleLine(true);
-        in.setHint("example.gov.in");
-        in.setInputType(android.text.InputType.TYPE_TEXT_VARIATION_URI);
-        FrameLayout box = new FrameLayout(this);
-        box.setPadding(dp(20), dp(8), dp(20), 0);
-        box.addView(in, new FrameLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle("Open address")
-            .setView(box)
-            .setPositiveButton("Go", (d, w) -> {
-                String u = in.getText().toString().trim();
-                if (u.isEmpty()) return;
-                if (!u.contains("://")) u = "https://" + u;
-                web.loadUrl(u);
-            })
-            .setNegativeButton("Cancel", null)
-            .show();
     }
 
     /** Pointer on = desktop-style pointer. Pointer off = normal touch browsing. */
