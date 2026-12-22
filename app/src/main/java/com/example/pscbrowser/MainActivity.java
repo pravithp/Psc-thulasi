@@ -52,6 +52,13 @@ public class MainActivity extends Activity {
     private boolean pointerOn;
     private boolean collapsed;
     private SharedPreferences prefs;
+    private SecureStore store;
+    private LinearLayout navFill;
+    private android.webkit.ValueCallback<android.net.Uri[]> fileCb;
+    private final java.util.Set<String> asked = new java.util.HashSet<>();
+    private boolean saveDialogOpen;
+    private static final int REQ_FILE = 77;
+    private static final long COOKIE_DAYS = 30L * 24 * 3600;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable expandRun = () -> setCollapsed(false);
 
@@ -79,7 +86,7 @@ public class MainActivity extends Activity {
         TypedValue tvv = new TypedValue();
         getTheme().resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, tvv, true);
         item.setForeground(getDrawable(tvv.resourceId));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(68), ViewGroup.LayoutParams.MATCH_PARENT);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(58), ViewGroup.LayoutParams.MATCH_PARENT);
         lp.setMargins(dp(2), dp(5), dp(2), dp(5));
         item.setLayoutParams(lp);
         if (iconOut != null) iconOut[0] = iv;
@@ -169,6 +176,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         prefs = getSharedPreferences("psc", MODE_PRIVATE);
+        store = new SecureStore(this);
         pointerOn = prefs.getBoolean("pointer_v2", false); // pointer is OFF by default
 
         FrameLayout root = new FrameLayout(this);
@@ -184,6 +192,13 @@ public class MainActivity extends Activity {
         s.setDisplayZoomControls(false);
         s.setSupportZoom(true);
         s.setUserAgentString(DESKTOP_UA);
+        // Keep logins: accept cookies, and restore saved ones (WebView drops session cookies on restart)
+        android.webkit.CookieManager cm = android.webkit.CookieManager.getInstance();
+        cm.setAcceptCookie(true);
+        cm.setAcceptThirdPartyCookies(web, true);
+        restoreCookies();
+        web.addJavascriptInterface(new Bridge(), "PscApp");
+        web.setDownloadListener(this::startDownload);
         root.addView(web, new FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
@@ -217,12 +232,14 @@ public class MainActivity extends Activity {
         navBack = navItem(R.drawable.ic_back, "Back", null, null);
         navReload = navItem(R.drawable.ic_refresh, "Refresh", null, null);
         navHome = navItem(R.drawable.ic_home, "Home", null, null);
+        navFill = navItem(R.drawable.ic_key, "Autofill", null, null);
         navMode = navItem(R.drawable.ic_mouse, "Pointer", io, lo);
         modeIcon = io[0];
         modeLabel = lo[0];
         pill.addView(navBack);
         pill.addView(navReload);
         pill.addView(navHome);
+        pill.addView(navFill);
         pill.addView(navMode);
         FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.WRAP_CONTENT, dp(66), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
@@ -255,12 +272,29 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView v, String url) {
                 progress.setVisibility(View.INVISIBLE);
                 loader.hide();
+                saveCookies(url);
+                v.evaluateJavascript(HOOK_JS, null);
             }
         });
         web.setWebChromeClient(new WebChromeClient() {
             @Override
             public void onProgressChanged(WebView v, int p) {
                 progress.setProgress(p);
+            }
+
+            @Override
+            public boolean onShowFileChooser(WebView w, android.webkit.ValueCallback<android.net.Uri[]> cb,
+                                             FileChooserParams params) {
+                if (fileCb != null) fileCb.onReceiveValue(null);
+                fileCb = cb;
+                try {
+                    startActivityForResult(params.createIntent(), REQ_FILE);
+                } catch (Exception e) {
+                    fileCb = null;
+                    Toast.makeText(MainActivity.this, "Cannot open file picker", Toast.LENGTH_SHORT).show();
+                    return false;
+                }
+                return true;
             }
         });
         web.setOnScrollChangeListener((v, x, y, ox, oy) -> {
@@ -294,6 +328,7 @@ public class MainActivity extends Activity {
         bubble.setOnClickListener(v -> { if (web.canGoBack()) web.goBack(); });
         navReload.setOnClickListener(v -> web.reload());
         navHome.setOnClickListener(v -> web.loadUrl(START_URL));
+        navFill.setOnClickListener(v -> autofill());
         navMode.setOnClickListener(v -> {
             pointerOn = !pointerOn;
             prefs.edit().putBoolean("pointer_v2", pointerOn).apply();
@@ -316,6 +351,160 @@ public class MainActivity extends Activity {
         applyWebDark();
         applyPointerMode();
         web.loadUrl(START_URL);
+    }
+
+    // ---------- file upload ----------
+    @Override
+    protected void onActivityResult(int req, int res, android.content.Intent data) {
+        if (req == REQ_FILE) {
+            if (fileCb != null) {
+                fileCb.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, data));
+                fileCb = null;
+            }
+            return;
+        }
+        super.onActivityResult(req, res, data);
+    }
+
+    // ---------- downloads ----------
+    private void startDownload(String url, String ua, String cd, String mime, long len) {
+        if (url.startsWith("blob:") || url.startsWith("data:")) {
+            Toast.makeText(this, "This kind of download is not supported yet", Toast.LENGTH_LONG).show();
+            return;
+        }
+        try {
+            String name = android.webkit.URLUtil.guessFileName(url, cd, mime);
+            android.app.DownloadManager.Request r = new android.app.DownloadManager.Request(android.net.Uri.parse(url));
+            r.setMimeType(mime);
+            String ck = android.webkit.CookieManager.getInstance().getCookie(url);
+            if (ck != null) r.addRequestHeader("Cookie", ck);
+            r.addRequestHeader("User-Agent", ua);
+            r.setTitle(name);
+            r.setNotificationVisibility(android.app.DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+            r.setDestinationInExternalPublicDir(android.os.Environment.DIRECTORY_DOWNLOADS, name);
+            ((android.app.DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE)).enqueue(r);
+            Toast.makeText(this, "Downloading " + name + " (see Downloads)", Toast.LENGTH_LONG).show();
+        } catch (Exception e) {
+            Toast.makeText(this, "Download failed", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    // ---------- keep login (cookies) ----------
+    private static String origin(String url) {
+        try {
+            android.net.Uri u = android.net.Uri.parse(url);
+            if (u.getHost() == null || !"https".equals(u.getScheme()) && !"http".equals(u.getScheme())) return null;
+            return u.getScheme() + "://" + u.getHost();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private void saveCookies(String url) {
+        String o = origin(url);
+        if (o == null) return;
+        try {
+            String ck = android.webkit.CookieManager.getInstance().getCookie(url);
+            org.json.JSONObject all = store.getJson("cookies");
+            if (ck == null || ck.isEmpty()) all.remove(o); else all.put(o, ck);
+            store.putJson("cookies", all);
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void restoreCookies() {
+        try {
+            android.webkit.CookieManager cm = android.webkit.CookieManager.getInstance();
+            org.json.JSONObject all = store.getJson("cookies");
+            java.util.Iterator<String> it = all.keys();
+            while (it.hasNext()) {
+                String o = it.next();
+                for (String pair : all.getString(o).split(";\\s*")) {
+                    if (pair.contains("=")) cm.setCookie(o + "/", pair + "; Max-Age=" + COOKIE_DAYS + "; Path=/");
+                }
+            }
+            cm.flush();
+        } catch (Exception ignored) {
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        saveCookies(web.getUrl() == null ? "" : web.getUrl());
+        android.webkit.CookieManager.getInstance().flush();
+    }
+
+    // ---------- saved passwords ----------
+    private static final String HOOK_JS =
+        "(function(){if(window.__pscHook)return;window.__pscHook=true;"
+        + "function grab(){var pw=document.querySelector('input[type=password]');if(!pw||!pw.value)return;"
+        + "var ins=[].slice.call(document.querySelectorAll('input'));var ix=ins.indexOf(pw);var u='';"
+        + "for(var i=ix-1;i>=0;i--){var t=(ins[i].type||'text').toLowerCase();"
+        + "if(['text','email','tel','number'].indexOf(t)>=0&&ins[i].value){u=ins[i].value;break;}}"
+        + "try{PscApp.onLogin(location.hostname,u,pw.value);}catch(e){}}"
+        + "document.addEventListener('submit',grab,true);"
+        + "document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button,input[type=submit],input[type=button],a');"
+        + "if(!b)return;var tx=(b.innerText||b.value||'');if(b.type==='submit'||/log\\s*in|sign\\s*in|submit|login/i.test(tx))grab();},true);"
+        + "document.addEventListener('keydown',function(e){if(e.key==='Enter')grab();},true);})();";
+
+    private class Bridge {
+        @android.webkit.JavascriptInterface
+        public void onLogin(String host, String user, String pass) {
+            runOnUiThread(() -> offerSave(host, user, pass));
+        }
+    }
+
+    private void offerSave(String host, String user, String pass) {
+        if (saveDialogOpen || host == null || pass == null || pass.isEmpty()) return;
+        try {
+            org.json.JSONObject creds = store.getJson("creds");
+            org.json.JSONObject old = creds.optJSONObject(host);
+            if (old != null && pass.equals(old.optString("p")) && user.equals(old.optString("u"))) return;
+            String key = host + "|" + user + "|" + pass.hashCode();
+            if (!asked.add(key)) return;
+            saveDialogOpen = true;
+            new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle("Save password?")
+                .setMessage(host + "\n" + (user.isEmpty() ? "(no username)" : user))
+                .setPositiveButton("Save", (d, w) -> {
+                    try {
+                        org.json.JSONObject c = store.getJson("creds");
+                        c.put(host, new org.json.JSONObject().put("u", user).put("p", pass));
+                        store.putJson("creds", c);
+                        Toast.makeText(this, "Saved. Use Autofill on the login page.", Toast.LENGTH_SHORT).show();
+                    } catch (Exception ignored) {
+                    }
+                })
+                .setNegativeButton("Not now", null)
+                .setOnDismissListener(d -> saveDialogOpen = false)
+                .show();
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void autofill() {
+        String url = web.getUrl();
+        String o = url == null ? null : origin(url);
+        String host = o == null ? null : android.net.Uri.parse(url).getHost();
+        org.json.JSONObject c = host == null ? null : store.getJson("creds").optJSONObject(host);
+        if (c == null) {
+            Toast.makeText(this, "No saved password for this site yet. Log in once and tap Save.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        String js = "(function(u,p){function set(el,v){var s=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;"
+            + "s.call(el,v);el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));}"
+            + "var pw=document.querySelector('input[type=password]');if(!pw)return 'nofield';"
+            + "var ins=[].slice.call(document.querySelectorAll('input'));var ix=ins.indexOf(pw);var us=null;"
+            + "for(var i=ix-1;i>=0;i--){var t=(ins[i].type||'text').toLowerCase();"
+            + "if(['text','email','tel','number'].indexOf(t)>=0&&ins[i].offsetParent!==null){us=ins[i];break;}}"
+            + "if(us)set(us,u);set(pw,p);return 'ok';})("
+            + org.json.JSONObject.quote(c.optString("u")) + "," + org.json.JSONObject.quote(c.optString("p")) + ");";
+        web.evaluateJavascript(js, r -> {
+            if (r != null && r.contains("nofield"))
+                Toast.makeText(this, "No password box on this page", Toast.LENGTH_SHORT).show();
+            else Toast.makeText(this, "Filled", Toast.LENGTH_SHORT).show();
+        });
     }
 
     /** Pointer on = desktop-style pointer. Pointer off = normal touch browsing. */
