@@ -29,6 +29,8 @@ import android.webkit.WebViewClient;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
+import android.widget.ImageView;
+import android.widget.TextView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.Toast;
@@ -44,7 +46,9 @@ public class MainActivity extends Activity {
     private ProgressBar progress;
     private PointerLayer pointer;
     private LinearLayout column, bar;
-    private ImageButton back, reload, home, mode;
+    private LinearLayout navBack, navReload, navHome, navMode;
+    private ImageView modeIcon;
+    private TextView modeLabel;
     private boolean pointerOn = true;
     private SharedPreferences prefs;
 
@@ -61,6 +65,47 @@ public class MainActivity extends Activity {
         b.setScaleType(ImageButton.ScaleType.CENTER);
         b.setLayoutParams(new LinearLayout.LayoutParams(dp(42), dp(42)));
         return b;
+    }
+
+    private static final int NAV_IDLE = Color.parseColor("#B4C0BB");
+    private static final int NAV_ACTIVE = Color.parseColor("#6FCF78");
+
+    /** Bottom-bar item: icon above a small label. */
+    private LinearLayout navItem(int icon, String label, ImageView[] iconOut, TextView[] labelOut) {
+        LinearLayout item = new LinearLayout(this);
+        item.setOrientation(LinearLayout.VERTICAL);
+        item.setGravity(Gravity.CENTER);
+        ImageView iv = new ImageView(this);
+        iv.setImageResource(icon);
+        iv.setColorFilter(NAV_IDLE, PorterDuff.Mode.SRC_IN);
+        item.addView(iv, new LinearLayout.LayoutParams(dp(24), dp(24)));
+        TextView tv = new TextView(this);
+        tv.setText(label);
+        tv.setTextSize(11);
+        tv.setTextColor(NAV_IDLE);
+        tv.setGravity(Gravity.CENTER);
+        tv.setPadding(0, dp(2), 0, 0);
+        item.addView(tv, new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        TypedValue tvv = new TypedValue();
+        getTheme().resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, tvv, true);
+        item.setForeground(getDrawable(tvv.resourceId));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
+        lp.setMargins(dp(3), dp(5), dp(3), dp(5));
+        item.setLayoutParams(lp);
+        if (iconOut != null) iconOut[0] = iv;
+        if (labelOut != null) labelOut[0] = tv;
+        return item;
+    }
+
+    private void setNavActive(LinearLayout item, ImageView iv, TextView tv, boolean on) {
+        GradientDrawable g = new GradientDrawable();
+        g.setCornerRadius(dp(26));
+        g.setColor(on ? Color.parseColor("#2A5A30") : Color.TRANSPARENT);
+        if (on) g.setStroke(dp(1), Color.parseColor("#3F7F47"));
+        item.setBackground(g);
+        iv.setColorFilter(on ? NAV_ACTIVE : NAV_IDLE, PorterDuff.Mode.SRC_IN);
+        tv.setTextColor(on ? NAV_ACTIVE : NAV_IDLE);
     }
 
     private void go(String text) {
@@ -91,9 +136,6 @@ public class MainActivity extends Activity {
         urlBox.setBackground(g);
         urlBox.setTextColor(text);
         urlBox.setHintTextColor(hint);
-        for (ImageButton b : new ImageButton[]{back, reload, home, mode}) {
-            b.setColorFilter(text, PorterDuff.Mode.SRC_IN);
-        }
         progress.setProgressTintList(ColorStateList.valueOf(accent));
         pointer.setDark(dark);
 
@@ -132,10 +174,6 @@ public class MainActivity extends Activity {
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setPadding(dp(6), dp(6), dp(6), dp(6));
         bar.setElevation(dp(4));
-        back = iconButton(R.drawable.ic_back);
-        reload = iconButton(R.drawable.ic_refresh);
-        home = iconButton(R.drawable.ic_home);
-        mode = iconButton(R.drawable.ic_mouse);
 
         urlBox = new EditText(this);
         urlBox.setSingleLine(true);
@@ -147,11 +185,7 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams ulp = new LinearLayout.LayoutParams(0, dp(40), 1f);
         ulp.setMargins(dp(4), 0, dp(4), 0);
 
-        bar.addView(back);
-        bar.addView(reload);
-        bar.addView(home);
         bar.addView(urlBox, ulp);
-        bar.addView(mode);
         column.addView(bar, new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, dp(54)));
 
@@ -164,6 +198,33 @@ public class MainActivity extends Activity {
         FrameLayout area = new FrameLayout(this);
         column.addView(area, new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        // Floating pill navigation at the bottom
+        LinearLayout pill = new LinearLayout(this);
+        pill.setOrientation(LinearLayout.HORIZONTAL);
+        GradientDrawable pg = new GradientDrawable();
+        pg.setColor(Color.parseColor("#1A2220"));
+        pg.setCornerRadius(dp(34));
+        pg.setStroke(dp(1), Color.parseColor("#3A4541"));
+        pill.setBackground(pg);
+        pill.setElevation(dp(8));
+        pill.setPadding(dp(4), 0, dp(4), 0);
+        ImageView[] io = new ImageView[1];
+        TextView[] lo = new TextView[1];
+        navBack = navItem(R.drawable.ic_back, "Back", null, null);
+        navReload = navItem(R.drawable.ic_refresh, "Refresh", null, null);
+        navHome = navItem(R.drawable.ic_home, "Home", null, null);
+        navMode = navItem(R.drawable.ic_mouse, "Pointer", io, lo);
+        modeIcon = io[0];
+        modeLabel = lo[0];
+        pill.addView(navBack);
+        pill.addView(navReload);
+        pill.addView(navHome);
+        pill.addView(navMode);
+        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, dp(66));
+        plp.setMargins(dp(16), dp(8), dp(16), dp(14));
+        column.addView(pill, plp);
 
         web = new WebView(this);
         WebSettings s = web.getSettings();
@@ -200,10 +261,10 @@ public class MainActivity extends Activity {
         area.addView(pointer, new FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
-        back.setOnClickListener(v -> { if (web.canGoBack()) web.goBack(); });
-        reload.setOnClickListener(v -> web.reload());
-        home.setOnClickListener(v -> web.loadUrl(START_URL));
-        mode.setOnClickListener(v -> {
+        navBack.setOnClickListener(v -> { if (web.canGoBack()) web.goBack(); });
+        navReload.setOnClickListener(v -> web.reload());
+        navHome.setOnClickListener(v -> web.loadUrl(START_URL));
+        navMode.setOnClickListener(v -> {
             pointerOn = !pointerOn;
             prefs.edit().putBoolean("pointer", pointerOn).apply();
             applyPointerMode();
@@ -222,8 +283,9 @@ public class MainActivity extends Activity {
     /** Pointer on = touchpad-style desktop control. Pointer off = normal touch browsing. */
     private void applyPointerMode() {
         pointer.setVisibility(pointerOn ? View.VISIBLE : View.GONE);
-        mode.setImageResource(pointerOn ? R.drawable.ic_mouse : R.drawable.ic_touch);
-        mode.setAlpha(pointerOn ? 1f : 0.6f);
+        modeIcon.setImageResource(pointerOn ? R.drawable.ic_mouse : R.drawable.ic_touch);
+        modeLabel.setText(pointerOn ? "Pointer" : "Touch");
+        setNavActive(navMode, modeIcon, modeLabel, pointerOn);
         Toast.makeText(this, pointerOn ? "Pointer on" : "Pointer off: normal touch", Toast.LENGTH_SHORT).show();
     }
 
