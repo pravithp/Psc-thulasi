@@ -9,14 +9,20 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.os.Bundle;
 import android.os.SystemClock;
+import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.Button;
+import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.LinearLayout;
 
 public class MainActivity extends Activity {
 
@@ -25,13 +31,69 @@ public class MainActivity extends Activity {
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
 
     private WebView web;
-    private PointerLayer pointer;
+    private EditText urlBox;
+
+    private int dp(int v) {
+        return (int) (v * getResources().getDisplayMetrics().density);
+    }
+
+    private Button barButton(String text) {
+        Button b = new Button(this);
+        b.setText(text);
+        b.setAllCaps(false);
+        b.setMinWidth(0);
+        b.setMinimumWidth(0);
+        b.setPadding(dp(10), 0, dp(10), 0);
+        b.setLayoutParams(new LinearLayout.LayoutParams(dp(46), ViewGroup.LayoutParams.MATCH_PARENT));
+        return b;
+    }
+
+    private void go(String text) {
+        String u = text.trim();
+        if (u.isEmpty()) return;
+        if (!u.contains("://")) u = "https://" + u;
+        web.loadUrl(u);
+        web.requestFocus();
+        InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+        imm.hideSoftInputFromWindow(urlBox.getWindowToken(), 0);
+    }
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
-        FrameLayout root = new FrameLayout(this);
+
+        LinearLayout column = new LinearLayout(this);
+        column.setOrientation(LinearLayout.VERTICAL);
+
+        // Slim toolbar: back, reload, home, address box
+        LinearLayout bar = new LinearLayout(this);
+        bar.setOrientation(LinearLayout.HORIZONTAL);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        bar.setBackgroundColor(Color.rgb(14, 59, 46));
+        Button back = barButton("<");
+        Button reload = barButton("R");
+        Button home = barButton("H");
+        urlBox = new EditText(this);
+        urlBox.setSingleLine(true);
+        urlBox.setTextSize(13);
+        urlBox.setTextColor(Color.BLACK);
+        urlBox.setBackgroundColor(Color.WHITE);
+        urlBox.setPadding(dp(8), 0, dp(8), 0);
+        urlBox.setImeOptions(EditorInfo.IME_ACTION_GO);
+        urlBox.setSelectAllOnFocus(true);
+        LinearLayout.LayoutParams ulp = new LinearLayout.LayoutParams(0, dp(38), 1f);
+        ulp.setMargins(dp(4), 0, dp(4), 0);
+        bar.addView(back);
+        bar.addView(reload);
+        bar.addView(home);
+        bar.addView(urlBox, ulp);
+        column.addView(bar, new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, dp(46)));
+
+        FrameLayout area = new FrameLayout(this);
+        column.addView(area, new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
         web = new WebView(this);
         WebSettings s = web.getSettings();
@@ -43,16 +105,29 @@ public class MainActivity extends Activity {
         s.setDisplayZoomControls(false);
         s.setSupportZoom(true);
         s.setUserAgentString(DESKTOP_UA);
-        web.setWebViewClient(new WebViewClient());
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView v, String url) {
+                if (!urlBox.hasFocus()) urlBox.setText(url);
+            }
+        });
         web.setWebChromeClient(new WebChromeClient());
-        root.addView(web, new FrameLayout.LayoutParams(
+        area.addView(web, new FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
-        pointer = new PointerLayer(this, web);
-        root.addView(pointer, new FrameLayout.LayoutParams(
+        PointerLayer pointer = new PointerLayer(this, web);
+        area.addView(pointer, new FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
-        setContentView(root);
+        back.setOnClickListener(v -> { if (web.canGoBack()) web.goBack(); });
+        reload.setOnClickListener(v -> web.reload());
+        home.setOnClickListener(v -> web.loadUrl(START_URL));
+        urlBox.setOnEditorActionListener((v, id, ev) -> {
+            go(urlBox.getText().toString());
+            return true;
+        });
+
+        setContentView(column);
         web.loadUrl(START_URL);
     }
 
@@ -61,10 +136,10 @@ public class MainActivity extends Activity {
         if (web.canGoBack()) web.goBack(); else super.onBackPressed();
     }
 
+    /** Transparent layer: pointer teleports to the touch, tap clicks there, two fingers scroll. */
     static class PointerLayer extends View {
         private final WebView web;
-        private float px = 200, py = 300;
-        private float lastX, lastY;
+        private float px = -100, py = -100;
         private float downX, downY;
         private long downTime;
         private boolean moved;
@@ -116,11 +191,13 @@ public class MainActivity extends Activity {
         public boolean onTouchEvent(MotionEvent e) {
             switch (e.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN:
-                    lastX = downX = e.getX();
-                    lastY = downY = e.getY();
+                    // teleport pointer to the touch point
+                    px = downX = e.getX();
+                    py = downY = e.getY();
                     downTime = e.getEventTime();
                     moved = false;
                     twoFinger = false;
+                    invalidate();
                     return true;
 
                 case MotionEvent.ACTION_POINTER_DOWN:
@@ -134,13 +211,10 @@ public class MainActivity extends Activity {
                         web.scrollBy(0, (int) (lastMidY - midY));
                         lastMidY = midY;
                     } else if (!twoFinger) {
-                        float dx = e.getX() - lastX;
-                        float dy = e.getY() - lastY;
+                        // pointer follows the finger
                         if (Math.abs(e.getX() - downX) > 12 || Math.abs(e.getY() - downY) > 12) moved = true;
-                        px = Math.max(0, Math.min(getWidth(), px + dx));
-                        py = Math.max(0, Math.min(getHeight(), py + dy));
-                        lastX = e.getX();
-                        lastY = e.getY();
+                        px = e.getX();
+                        py = e.getY();
                         invalidate();
                     }
                     return true;
@@ -149,6 +223,7 @@ public class MainActivity extends Activity {
                     return true;
 
                 case MotionEvent.ACTION_UP:
+                    // quick touch without dragging = click where the pointer landed
                     if (!twoFinger && !moved && (e.getEventTime() - downTime) < 400) {
                         sendClick(px, py);
                     }
