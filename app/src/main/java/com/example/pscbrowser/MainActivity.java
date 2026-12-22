@@ -3,12 +3,20 @@ package com.example.pscbrowser;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
+import android.content.SharedPreferences;
+import android.content.res.ColorStateList;
+import android.content.res.Configuration;
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.graphics.PorterDuff;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
@@ -19,10 +27,11 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.widget.Button;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.ImageButton;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 
 public class MainActivity extends Activity {
 
@@ -32,19 +41,25 @@ public class MainActivity extends Activity {
 
     private WebView web;
     private EditText urlBox;
+    private ProgressBar progress;
+    private PointerLayer pointer;
+    private LinearLayout column, bar;
+    private ImageButton back, reload, home, theme;
+    private boolean dark;
+    private SharedPreferences prefs;
 
     private int dp(int v) {
         return (int) (v * getResources().getDisplayMetrics().density);
     }
 
-    private Button barButton(String text) {
-        Button b = new Button(this);
-        b.setText(text);
-        b.setAllCaps(false);
-        b.setMinWidth(0);
-        b.setMinimumWidth(0);
-        b.setPadding(dp(10), 0, dp(10), 0);
-        b.setLayoutParams(new LinearLayout.LayoutParams(dp(46), ViewGroup.LayoutParams.MATCH_PARENT));
+    private ImageButton iconButton(int res) {
+        ImageButton b = new ImageButton(this);
+        b.setImageResource(res);
+        TypedValue tv = new TypedValue();
+        getTheme().resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, tv, true);
+        b.setBackgroundResource(tv.resourceId);
+        b.setScaleType(ImageButton.ScaleType.CENTER);
+        b.setLayoutParams(new LinearLayout.LayoutParams(dp(42), dp(42)));
         return b;
     }
 
@@ -58,38 +73,95 @@ public class MainActivity extends Activity {
         imm.hideSoftInputFromWindow(urlBox.getWindowToken(), 0);
     }
 
+    @SuppressWarnings("deprecation")
+    private void applyTheme() {
+        int bg = dark ? Color.parseColor("#0B0F0E") : Color.parseColor("#F4F7F6");
+        int barBg = dark ? Color.parseColor("#141B19") : Color.WHITE;
+        int pill = dark ? Color.parseColor("#222E2A") : Color.parseColor("#E8EFEC");
+        int text = dark ? Color.parseColor("#E6EDEA") : Color.parseColor("#14201B");
+        int hint = dark ? Color.parseColor("#8FA39B") : Color.parseColor("#5C6E67");
+        int accent = dark ? Color.parseColor("#6FCF78") : Color.parseColor("#0E3B2E");
+
+        column.setBackgroundColor(bg);
+        bar.setBackgroundColor(barBg);
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(pill);
+        g.setCornerRadius(dp(20));
+        urlBox.setBackground(g);
+        urlBox.setTextColor(text);
+        urlBox.setHintTextColor(hint);
+        for (ImageButton b : new ImageButton[]{back, reload, home, theme}) {
+            b.setColorFilter(text, PorterDuff.Mode.SRC_IN);
+        }
+        theme.setImageResource(dark ? R.drawable.ic_sun : R.drawable.ic_moon);
+        progress.setProgressTintList(ColorStateList.valueOf(accent));
+        pointer.setDark(dark);
+
+        getWindow().setStatusBarColor(barBg);
+        getWindow().setNavigationBarColor(bg);
+        int flags = 0;
+        if (!dark) {
+            flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+            if (Build.VERSION.SDK_INT >= 26) flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+        }
+        getWindow().getDecorView().setSystemUiVisibility(flags);
+
+        // Dark rendering for the website itself
+        WebSettings s = web.getSettings();
+        if (Build.VERSION.SDK_INT >= 33) {
+            s.setAlgorithmicDarkeningAllowed(dark);
+        } else if (Build.VERSION.SDK_INT >= 29) {
+            s.setForceDark(dark ? WebSettings.FORCE_DARK_ON : WebSettings.FORCE_DARK_OFF);
+        }
+        web.setBackgroundColor(bg);
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        prefs = getSharedPreferences("psc", MODE_PRIVATE);
+        boolean systemDark = (getResources().getConfiguration().uiMode
+            & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        dark = prefs.getBoolean("dark", systemDark);
 
-        LinearLayout column = new LinearLayout(this);
+        column = new LinearLayout(this);
         column.setOrientation(LinearLayout.VERTICAL);
 
-        // Slim toolbar: back, reload, home, address box
-        LinearLayout bar = new LinearLayout(this);
+        // Top bar
+        bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setGravity(Gravity.CENTER_VERTICAL);
-        bar.setBackgroundColor(Color.rgb(14, 59, 46));
-        Button back = barButton("<");
-        Button reload = barButton("R");
-        Button home = barButton("H");
+        bar.setPadding(dp(6), dp(6), dp(6), dp(6));
+        bar.setElevation(dp(4));
+        back = iconButton(R.drawable.ic_back);
+        reload = iconButton(R.drawable.ic_refresh);
+        home = iconButton(R.drawable.ic_home);
+        theme = iconButton(R.drawable.ic_moon);
+
         urlBox = new EditText(this);
         urlBox.setSingleLine(true);
-        urlBox.setTextSize(13);
-        urlBox.setTextColor(Color.BLACK);
-        urlBox.setBackgroundColor(Color.WHITE);
-        urlBox.setPadding(dp(8), 0, dp(8), 0);
+        urlBox.setTextSize(14);
+        urlBox.setPadding(dp(14), 0, dp(14), 0);
         urlBox.setImeOptions(EditorInfo.IME_ACTION_GO);
         urlBox.setSelectAllOnFocus(true);
-        LinearLayout.LayoutParams ulp = new LinearLayout.LayoutParams(0, dp(38), 1f);
+        urlBox.setHint("Search or type address");
+        LinearLayout.LayoutParams ulp = new LinearLayout.LayoutParams(0, dp(40), 1f);
         ulp.setMargins(dp(4), 0, dp(4), 0);
+
         bar.addView(back);
         bar.addView(reload);
         bar.addView(home);
         bar.addView(urlBox, ulp);
+        bar.addView(theme);
         column.addView(bar, new LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, dp(46)));
+            ViewGroup.LayoutParams.MATCH_PARENT, dp(54)));
+
+        progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        progress.setMax(100);
+        progress.setVisibility(View.INVISIBLE);
+        column.addView(progress, new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, dp(3)));
 
         FrameLayout area = new FrameLayout(this);
         column.addView(area, new LinearLayout.LayoutParams(
@@ -107,27 +179,44 @@ public class MainActivity extends Activity {
         s.setUserAgentString(DESKTOP_UA);
         web.setWebViewClient(new WebViewClient() {
             @Override
+            public void onPageStarted(WebView v, String url, Bitmap icon) {
+                progress.setVisibility(View.VISIBLE);
+            }
+
+            @Override
             public void onPageFinished(WebView v, String url) {
+                progress.setVisibility(View.INVISIBLE);
                 if (!urlBox.hasFocus()) urlBox.setText(url);
             }
         });
-        web.setWebChromeClient(new WebChromeClient());
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onProgressChanged(WebView v, int p) {
+                progress.setProgress(p);
+            }
+        });
         area.addView(web, new FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
-        PointerLayer pointer = new PointerLayer(this, web);
+        pointer = new PointerLayer(this, web);
         area.addView(pointer, new FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         back.setOnClickListener(v -> { if (web.canGoBack()) web.goBack(); });
         reload.setOnClickListener(v -> web.reload());
         home.setOnClickListener(v -> web.loadUrl(START_URL));
+        theme.setOnClickListener(v -> {
+            dark = !dark;
+            prefs.edit().putBoolean("dark", dark).apply();
+            applyTheme();
+        });
         urlBox.setOnEditorActionListener((v, id, ev) -> {
             go(urlBox.getText().toString());
             return true;
         });
 
         setContentView(column);
+        applyTheme();
         web.loadUrl(START_URL);
     }
 
@@ -152,11 +241,11 @@ public class MainActivity extends Activity {
         PointerLayer(Context c, WebView w) {
             super(c);
             web = w;
-            fill.setColor(Color.BLACK);
             fill.setStyle(Paint.Style.FILL);
-            line.setColor(Color.WHITE);
             line.setStyle(Paint.Style.STROKE);
             line.setStrokeWidth(3f);
+            line.setStrokeJoin(Paint.Join.ROUND);
+            setDark(false);
             float d = getResources().getDisplayMetrics().density;
             arrow.moveTo(0, 0);
             arrow.lineTo(0, 22 * d);
@@ -166,6 +255,12 @@ public class MainActivity extends Activity {
             arrow.lineTo(10 * d, 16 * d);
             arrow.lineTo(17 * d, 16 * d);
             arrow.close();
+        }
+
+        void setDark(boolean dark) {
+            fill.setColor(dark ? Color.WHITE : Color.BLACK);
+            line.setColor(dark ? Color.BLACK : Color.WHITE);
+            invalidate();
         }
 
         @Override
@@ -191,7 +286,6 @@ public class MainActivity extends Activity {
         public boolean onTouchEvent(MotionEvent e) {
             switch (e.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN:
-                    // teleport pointer to the touch point
                     px = downX = e.getX();
                     py = downY = e.getY();
                     downTime = e.getEventTime();
@@ -211,7 +305,6 @@ public class MainActivity extends Activity {
                         web.scrollBy(0, (int) (lastMidY - midY));
                         lastMidY = midY;
                     } else if (!twoFinger) {
-                        // pointer follows the finger
                         if (Math.abs(e.getX() - downX) > 12 || Math.abs(e.getY() - downY) > 12) moved = true;
                         px = e.getX();
                         py = e.getY();
@@ -223,7 +316,6 @@ public class MainActivity extends Activity {
                     return true;
 
                 case MotionEvent.ACTION_UP:
-                    // quick touch without dragging = click where the pointer landed
                     if (!twoFinger && !moved && (e.getEventTime() - downTime) < 400) {
                         sendClick(px, py);
                     }
