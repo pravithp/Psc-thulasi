@@ -46,6 +46,7 @@ public class MainActivity extends Activity {
     private PointerLayer pointer;
     private LinearLayout pill, navBack, navReload, navHome, navMode;
     private FrameLayout bubble;
+    private LeafLoader loader;
     private ImageView modeIcon;
     private TextView modeLabel;
     private boolean pointerOn;
@@ -192,6 +193,13 @@ public class MainActivity extends Activity {
             ViewGroup.LayoutParams.MATCH_PARENT, dp(3), Gravity.TOP);
         root.addView(progress, pgp);
 
+        // Loading animation: the logo leaf, breathing inside a turning ring
+        loader = new LeafLoader(this);
+        loader.setAlpha(0f);
+        loader.setVisibility(View.GONE);
+        root.addView(loader, new FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
         // Floating pill
         pill = new LinearLayout(this);
         pill.setOrientation(LinearLayout.HORIZONTAL);
@@ -234,11 +242,13 @@ public class MainActivity extends Activity {
             @Override
             public void onPageStarted(WebView v, String url, Bitmap icon) {
                 progress.setVisibility(View.VISIBLE);
+                if (!url.startsWith("file:")) loader.show();
             }
 
             @Override
             public void onPageFinished(WebView v, String url) {
                 progress.setVisibility(View.INVISIBLE);
+                loader.hide();
             }
         });
         web.setWebChromeClient(new WebChromeClient() {
@@ -293,6 +303,98 @@ public class MainActivity extends Activity {
     @Override
     public void onBackPressed() {
         if (web.canGoBack()) web.goBack(); else super.onBackPressed();
+    }
+
+    /** Logo-matching loader: green leaf with veins, breathing, inside a rotating arc. */
+    static class LeafLoader extends View {
+        private final Paint leaf = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint vein = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint ring = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint ringBg = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint scrim = new Paint();
+        private final Path leafPath = new Path();
+        private final android.animation.ValueAnimator anim = android.animation.ValueAnimator.ofFloat(0f, 1f);
+        private float t;
+
+        LeafLoader(Context c) {
+            super(c);
+            leaf.setColor(Color.parseColor("#6FCF78"));
+            vein.setColor(Color.parseColor("#0E3B2E"));
+            vein.setStyle(Paint.Style.STROKE);
+            vein.setStrokeCap(Paint.Cap.ROUND);
+            ring.setColor(Color.parseColor("#6FCF78"));
+            ring.setStyle(Paint.Style.STROKE);
+            ring.setStrokeCap(Paint.Cap.ROUND);
+            ringBg.setColor(Color.parseColor("#22343B30"));
+            ringBg.setStyle(Paint.Style.STROKE);
+            scrim.setColor(Color.parseColor("#D90B0F0E"));
+            anim.setDuration(1600);
+            anim.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+            anim.setInterpolator(new android.view.animation.LinearInterpolator());
+            anim.addUpdateListener(a -> { t = (float) a.getAnimatedValue(); invalidate(); });
+            // leaf outline, same egg shape as the logo (unit size, centred on 0,0)
+            for (int i = 0; i <= 180; i += 3) {
+                double r = Math.toRadians(i);
+                float x = (float) (Math.sin(r) * 0.38), y = (float) (-Math.cos(r) * 0.5);
+                if (i == 0) leafPath.moveTo(x, y); else leafPath.lineTo(x, y);
+            }
+            for (int i = 180; i >= 0; i -= 3) {
+                double r = Math.toRadians(i);
+                leafPath.lineTo((float) (-Math.sin(r) * 0.38), (float) (-Math.cos(r) * 0.5));
+            }
+            leafPath.close();
+        }
+
+        void show() {
+            setVisibility(View.VISIBLE);
+            animate().cancel();
+            animate().alpha(1f).setDuration(150).start();
+            if (!anim.isRunning()) anim.start();
+        }
+
+        void hide() {
+            animate().cancel();
+            animate().alpha(0f).setDuration(250).withEndAction(() -> {
+                setVisibility(View.GONE);
+                anim.cancel();
+            }).start();
+        }
+
+        @Override
+        protected void onDraw(Canvas c) {
+            c.drawRect(0, 0, getWidth(), getHeight(), scrim);
+            float cx = getWidth() / 2f, cy = getHeight() / 2f;
+            float d = getResources().getDisplayMetrics().density;
+            float size = 84 * d;
+            float rr = size * 0.95f;
+            float sw = 4 * d;
+
+            ring.setStrokeWidth(sw);
+            ringBg.setStrokeWidth(sw);
+            c.drawCircle(cx, cy, rr, ringBg);
+            float start = t * 360f;
+            float sweep = 70f + 50f * (float) Math.sin(t * 2 * Math.PI);
+            c.drawArc(cx - rr, cy - rr, cx + rr, cy + rr, start, sweep, false, ring);
+
+            float breathe = 0.92f + 0.08f * (float) Math.sin(t * 2 * Math.PI * 2);
+            c.save();
+            c.translate(cx, cy);
+            c.scale(size * breathe, size * breathe);
+            c.drawPath(leafPath, leaf);
+            c.restore();
+
+            c.save();
+            c.translate(cx, cy);
+            float s = size * breathe;
+            vein.setStrokeWidth(3 * d);
+            c.drawLine(0, -0.46f * s, 0, 0.42f * s, vein);
+            vein.setStrokeWidth(2 * d);
+            for (float k : new float[]{-0.22f, -0.04f, 0.14f}) {
+                c.drawLine(0, (k + 0.14f) * s, 0.2f * s, k * s, vein);
+                c.drawLine(0, (k + 0.14f) * s, -0.2f * s, k * s, vein);
+            }
+            c.restore();
+        }
     }
 
     /** Transparent layer: pointer teleports to the touch, tap clicks there, two fingers scroll. */

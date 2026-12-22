@@ -6,6 +6,15 @@ android {
     namespace 'com.example.pscbrowser'
     compileSdk 34
 
+    signingConfigs {
+        debug {
+            storeFile file('psc.keystore')
+            storePassword 'pscthulasi'
+            keyAlias 'psc'
+            keyPassword 'pscthulasi'
+        }
+    }
+
     defaultConfig {
         applicationId "com.example.pscbrowser"
         minSdk 24
