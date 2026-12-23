@@ -15,7 +15,7 @@ import java.net.URL;
 
 /** Looks for a newer release on GitHub and downloads its APK. */
 class UpdateChecker {
-    static final String REPO = "pravithp/Nothing-browser";
+    static final String REPO = "pravithp/Psc-thulasi";
 
     static class Info {
         int number;
