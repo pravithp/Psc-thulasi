@@ -35,7 +35,7 @@ a.card:active{background:#1d2824;border-color:var(--acc)}
 <script>
 const G=[
  ["App","#e6edea",[
-  ["Job alerts","JA","app:alerts","Pick qualifications, get notified"],
+  ["Settings","SE","app:settings","Autofill, bookmarks, pointer"],
   ["Check for update","UP","app:update","Install the newest version"]]],
  ["Kerala PSC","#6fcf78",[
   ["Thulasi Login / Apply","TH","https://thulasi.psc.kerala.gov.in/thulasi/","Profile, apply, status"],
@@ -56,6 +56,7 @@ const G=[
   ["Employment News","EN","https://employmentnews.gov.in/","Weekly job news"],
   ["National Career Service","NC","https://www.ncs.gov.in/","Government job portal"]]]
 ];
+try{const b=JSON.parse(PscApp.getBookmarks());if(b.length)G.unshift(["Bookmarks","#ffd6a5",b.map(x=>[x.t||x.u,"*",x.u,x.u.replace(/^https?:\/\//,'')])]);}catch(e){}
 const list=document.getElementById('list');
 G.forEach(([title,color,items])=>{
   const s=document.createElement('section');

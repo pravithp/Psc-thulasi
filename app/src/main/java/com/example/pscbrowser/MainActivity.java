@@ -53,11 +53,13 @@ public class MainActivity extends Activity {
     private boolean collapsed;
     private SharedPreferences prefs;
     private SecureStore store;
-    private LinearLayout navFill;
+    private LinearLayout navSettings;
     private android.webkit.ValueCallback<android.net.Uri[]> fileCb;
     private final java.util.Set<String> asked = new java.util.HashSet<>();
     private boolean saveDialogOpen;
     private static final int REQ_FILE = 77;
+    private static final float[] POINTER_SCALES = {0.8f, 1.0f, 1.4f};
+    private boolean zoomRestoring;
     private static final long COOKIE_DAYS = 30L * 24 * 3600;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable expandRun = () -> setCollapsed(false);
@@ -203,6 +205,7 @@ public class MainActivity extends Activity {
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         pointer = new PointerLayer(this, web);
+        pointer.setSizeScale(POINTER_SCALES[prefs.getInt("pointer_size", 1)]);
         root.addView(pointer, new FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
@@ -232,14 +235,14 @@ public class MainActivity extends Activity {
         navBack = navItem(R.drawable.ic_back, "Back", null, null);
         navReload = navItem(R.drawable.ic_refresh, "Refresh", null, null);
         navHome = navItem(R.drawable.ic_home, "Home", null, null);
-        navFill = navItem(R.drawable.ic_key, "Autofill", null, null);
+        navSettings = navItem(R.drawable.ic_settings, "Settings", null, null);
         navMode = navItem(R.drawable.ic_mouse, "Pointer", io, lo);
         modeIcon = io[0];
         modeLabel = lo[0];
         pill.addView(navBack);
         pill.addView(navReload);
         pill.addView(navHome);
-        pill.addView(navFill);
+        pill.addView(navSettings);
         pill.addView(navMode);
         FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.WRAP_CONTENT, dp(66), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
@@ -269,7 +272,32 @@ public class MainActivity extends Activity {
             }
 
             @Override
+            public void onReceivedError(WebView v, android.webkit.WebResourceRequest r,
+                                        android.webkit.WebResourceError e) {
+                if (!r.isForMainFrame()) return;
+                String why = String.valueOf(e.getDescription()).replace("<", "&lt;");
+                String html = "<html><head><meta name='viewport' content='width=device-width,initial-scale=1'>"
+                    + "<style>body{margin:0;background:#0b0f0e;color:#e6edea;font-family:sans-serif;display:flex;"
+                    + "min-height:100vh;align-items:center;justify-content:center;text-align:center;padding:24px;box-sizing:border-box}"
+                    + "h1{font-size:22px;margin:12px 0 6px}p{color:#8fa39b;font-size:14px}"
+                    + "button{margin-top:18px;background:#6fcf78;color:#0b0f0e;border:0;border-radius:999px;"
+                    + "padding:14px 28px;font-weight:700;font-size:16px}</style></head><body><div>"
+                    + "<div style='font-size:56px'>&#127811;</div><h1>Can't open this page</h1><p>" + why
+                    + "</p><button onclick='location.reload()'>Try again</button></div></body></html>";
+                String u = r.getUrl().toString();
+                v.loadDataWithBaseURL(u, html, "text/html", "UTF-8", u);
+            }
+
+            @Override
+            public void onScaleChanged(WebView v, float oldScale, float newScale) {
+                if (zoomRestoring || !prefs.getBoolean("remember_zoom", true)) return;
+                String h = hostOf(v.getUrl());
+                if (h != null) prefs.edit().putFloat("zoom_" + h, newScale).apply();
+            }
+
+            @Override
             public void onPageFinished(WebView v, String url) {
+                restoreZoom(url);
                 progress.setVisibility(View.INVISIBLE);
                 loader.hide();
                 saveCookies(url);
@@ -328,7 +356,7 @@ public class MainActivity extends Activity {
         bubble.setOnClickListener(v -> { if (web.canGoBack()) web.goBack(); });
         navReload.setOnClickListener(v -> web.reload());
         navHome.setOnClickListener(v -> web.loadUrl(START_URL));
-        navFill.setOnClickListener(v -> autofill());
+        navSettings.setOnClickListener(v -> showSettings());
         navMode.setOnClickListener(v -> {
             pointerOn = !pointerOn;
             prefs.edit().putBoolean("pointer_v2", pointerOn).apply();
@@ -352,6 +380,10 @@ public class MainActivity extends Activity {
         applyPointerMode();
         String openUrl = getIntent() == null ? null : getIntent().getStringExtra("open_url");
         web.loadUrl(openUrl != null ? openUrl : START_URL);
+        if (!prefs.getBoolean("alerts_off", false)) { // job alerts are switched off for now
+            JobAlerts.cancel(this);
+            prefs.edit().putBoolean("alerts_off", true).apply();
+        }
         maybeCheckUpdateOnStart();
     }
 
@@ -446,85 +478,126 @@ public class MainActivity extends Activity {
         if (u != null) web.loadUrl(u);
     }
 
-    // ---------- job alerts ----------
-    private static final String[] ALERT_ITEMS = {"Kerala jobs", "Central jobs and RRB", "Uniform and Defence",
-        "8th pass", "10th pass", "12th pass (Plus Two)", "ITI", "Diploma", "Any graduate"};
-
-    private void showAlertSettings() {
-        SharedPreferences ap = JobAlerts.prefs(this);
-        String quals = "," + ap.getString("quals", "") + ",";
-        final boolean[] on = new boolean[ALERT_ITEMS.length];
-        on[0] = ap.getBoolean("kerala", true);
-        on[1] = ap.getBoolean("central", false);
-        on[2] = ap.getBoolean("uniform", false);
-        for (int i = 0; i < JobAlerts.QUAL_KEYS.length; i++) on[3 + i] = quals.contains("," + JobAlerts.QUAL_KEYS[i] + ",");
-        new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle("Job alerts")
-            .setMultiChoiceItems(ALERT_ITEMS, on, (d, i, c) -> on[i] = c)
-            .setPositiveButton("Save", (d, w) -> {
-                saveAlertChoices(on);
-                boolean any = (on[0] || on[1] || on[2]);
-                if (any) {
-                    if (Build.VERSION.SDK_INT >= 33 && !JobAlerts.canNotify(this)) {
-                        requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 5);
-                    }
-                    JobAlerts.prefs(this).edit().remove("seen").apply(); // fresh start, no flood
-                    JobAlerts.schedule(this);
-                    Toast.makeText(this, "Job alerts on. Checking every few hours.", Toast.LENGTH_LONG).show();
-                    new Thread(() -> {
-                        try { JobAlerts.notifyNew(getApplicationContext(), JobAlerts.fetch(getApplicationContext())); }
-                        catch (Exception ignored) { }
-                    }).start();
-                } else {
-                    JobAlerts.cancel(this);
-                    Toast.makeText(this, "Job alerts off", Toast.LENGTH_SHORT).show();
-                }
-            })
-            .setNeutralButton("Check now", (d, w) -> {
-                saveAlertChoices(on);
-                Toast.makeText(this, "Checking...", Toast.LENGTH_SHORT).show();
-                new Thread(() -> {
-                    try {
-                        final java.util.List<JobAlerts.Job> jobs = JobAlerts.fetch(getApplicationContext());
-                        runOnUiThread(() -> showJobList(jobs));
-                    } catch (Exception e) {
-                        runOnUiThread(() -> new android.app.AlertDialog.Builder(this,
-                            android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                            .setTitle("Could not check")
-                            .setMessage(String.valueOf(e.getMessage()))
-                            .setPositiveButton("OK", null).show());
-                    }
-                }).start();
-            })
-            .setNegativeButton("Cancel", null)
-            .show();
+    // ---------- settings ----------
+    private static String hostOf(String url) {
+        if (url == null || url.startsWith("file:")) return null;
+        try { return android.net.Uri.parse(url).getHost(); } catch (Exception e) { return null; }
     }
 
-    private void saveAlertChoices(boolean[] on) {
-        StringBuilder q = new StringBuilder();
-        for (int i = 0; i < JobAlerts.QUAL_KEYS.length; i++) {
-            if (on[3 + i]) q.append(q.length() > 0 ? "," : "").append(JobAlerts.QUAL_KEYS[i]);
-        }
-        JobAlerts.prefs(this).edit().putBoolean("kerala", on[0]).putBoolean("central", on[1])
-            .putBoolean("uniform", on[2]).putString("quals", q.toString()).apply();
+    @SuppressWarnings("deprecation")
+    private void restoreZoom(String url) {
+        String h = hostOf(url);
+        if (h == null || !prefs.getBoolean("remember_zoom", true)) return;
+        final float saved = prefs.getFloat("zoom_" + h, 0f);
+        if (saved <= 0f) return;
+        handler.postDelayed(() -> {
+            float cur = web.getScale();
+            if (cur > 0 && Math.abs(saved - cur) / cur > 0.03f) {
+                zoomRestoring = true;
+                web.zoomBy(Math.max(0.01f, Math.min(100f, saved / cur)));
+                handler.postDelayed(() -> zoomRestoring = false, 600);
+            }
+        }, 400);
     }
 
-    private void showJobList(final java.util.List<JobAlerts.Job> jobs) {
-        if (jobs.isEmpty()) {
-            new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("No matching jobs found")
-                .setMessage("The pages were read, but nothing matched your choices.")
-                .setPositiveButton("OK", null).show();
+    private android.app.AlertDialog.Builder dlg(String title) {
+        return new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle(title);
+    }
+
+    private void showSettings() {
+        final String[] sizes = {"Small", "Medium", "Large"};
+        final int ps = prefs.getInt("pointer_size", 1);
+        final boolean rz = prefs.getBoolean("remember_zoom", true);
+        String[] items = {
+            "Autofill password on this page",
+            "Saved passwords",
+            "Bookmark this page",
+            "Remove a bookmark",
+            "Pointer size: " + sizes[ps],
+            "Remember zoom for each site: " + (rz ? "On" : "Off"),
+            "Check for app update"};
+        dlg("Settings").setItems(items, (d, i) -> {
+            switch (i) {
+                case 0: autofill(); break;
+                case 1: showSavedPasswords(); break;
+                case 2: addBookmark(); break;
+                case 3: removeBookmark(); break;
+                case 4:
+                    int n = (ps + 1) % 3;
+                    prefs.edit().putInt("pointer_size", n).apply();
+                    pointer.setSizeScale(POINTER_SCALES[n]);
+                    showSettings();
+                    break;
+                case 5:
+                    prefs.edit().putBoolean("remember_zoom", !rz).apply();
+                    showSettings();
+                    break;
+                default: checkUpdate(true);
+            }
+        }).setNegativeButton("Close", null).show();
+    }
+
+    private void showSavedPasswords() {
+        final org.json.JSONObject c = store.getJson("creds");
+        final java.util.List<String> hosts = new java.util.ArrayList<>();
+        java.util.Iterator<String> it = c.keys();
+        while (it.hasNext()) hosts.add(it.next());
+        if (hosts.isEmpty()) {
+            Toast.makeText(this, "No saved passwords", Toast.LENGTH_SHORT).show();
             return;
         }
-        int n = Math.min(jobs.size(), 40);
-        String[] names = new String[n];
-        for (int i = 0; i < n; i++) names[i] = jobs.get(i).title;
-        new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle(jobs.size() + " matching jobs")
-            .setItems(names, (d, i) -> web.loadUrl(jobs.get(i).url))
-            .setNegativeButton("Close", null)
-            .show();
+        String[] names = new String[hosts.size()];
+        for (int i = 0; i < names.length; i++) {
+            names[i] = hosts.get(i) + "  (" + c.optJSONObject(hosts.get(i)).optString("u") + ")";
+        }
+        dlg("Tap one to delete").setItems(names, (d, i) -> {
+            c.remove(hosts.get(i));
+            store.putJson("creds", c);
+            Toast.makeText(this, "Deleted", Toast.LENGTH_SHORT).show();
+        }).setNegativeButton("Close", null).show();
+    }
+
+    private org.json.JSONArray bookmarks() {
+        try { return new org.json.JSONArray(prefs.getString("bookmarks", "[]")); }
+        catch (Exception e) { return new org.json.JSONArray(); }
+    }
+
+    private void addBookmark() {
+        String u = web.getUrl();
+        if (u == null || u.startsWith("file:") || u.startsWith("data:")) {
+            Toast.makeText(this, "Open a website first, then bookmark it", Toast.LENGTH_LONG).show();
+            return;
+        }
+        try {
+            org.json.JSONArray a = bookmarks();
+            for (int i = 0; i < a.length(); i++) {
+                if (u.equals(a.getJSONObject(i).optString("u"))) {
+                    Toast.makeText(this, "Already bookmarked", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+            }
+            String t = web.getTitle();
+            a.put(new org.json.JSONObject().put("t", t == null || t.isEmpty() ? u : t).put("u", u));
+            prefs.edit().putString("bookmarks", a.toString()).apply();
+            Toast.makeText(this, "Bookmarked. It shows on the Home page.", Toast.LENGTH_LONG).show();
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void removeBookmark() {
+        final org.json.JSONArray a = bookmarks();
+        if (a.length() == 0) {
+            Toast.makeText(this, "No bookmarks yet", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        String[] names = new String[a.length()];
+        for (int i = 0; i < names.length; i++) names[i] = a.optJSONObject(i).optString("t");
+        dlg("Tap one to remove").setItems(names, (d, i) -> {
+            org.json.JSONArray out = new org.json.JSONArray();
+            for (int k = 0; k < a.length(); k++) if (k != i) out.put(a.opt(k));
+            prefs.edit().putString("bookmarks", out.toString()).apply();
+            Toast.makeText(this, "Removed", Toast.LENGTH_SHORT).show();
+        }).setNegativeButton("Close", null).show();
     }
 
     // ---------- app update ----------
@@ -641,9 +714,16 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 String u = web.getUrl();
                 if (u == null || !u.startsWith("file:")) return; // only our own home page may do this
-                if ("alerts".equals(a)) showAlertSettings();
+                if ("settings".equals(a)) showSettings();
                 else if ("update".equals(a)) checkUpdate(true);
             });
+        }
+
+        @android.webkit.JavascriptInterface
+        public String getBookmarks() {
+            String u = web.getUrl();
+            if (u == null || !u.startsWith("file:")) return "[]";
+            return prefs.getString("bookmarks", "[]");
         }
 
         @android.webkit.JavascriptInterface
@@ -846,7 +926,12 @@ public class MainActivity extends Activity {
             line.setStrokeWidth(3f);
             line.setStrokeJoin(Paint.Join.ROUND);
             setDark(false);
-            float d = getResources().getDisplayMetrics().density;
+            setSizeScale(1f);
+        }
+
+        void setSizeScale(float f) {
+            float d = getResources().getDisplayMetrics().density * f;
+            arrow.reset();
             arrow.moveTo(0, 0);
             arrow.lineTo(0, 22 * d);
             arrow.lineTo(6 * d, 17 * d);
@@ -855,6 +940,7 @@ public class MainActivity extends Activity {
             arrow.lineTo(10 * d, 16 * d);
             arrow.lineTo(17 * d, 16 * d);
             arrow.close();
+            invalidate();
         }
 
         void setDark(boolean dark) {
