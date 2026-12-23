@@ -34,6 +34,9 @@ a.card:active{background:#1d2824;border-color:var(--acc)}
 
 <script>
 const G=[
+ ["App","#e6edea",[
+  ["Job alerts","JA","app:alerts","Pick qualifications, get notified"],
+  ["Check for update","UP","app:update","Install the newest version"]]],
  ["Kerala PSC","#6fcf78",[
   ["Thulasi Login / Apply","TH","https://thulasi.psc.kerala.gov.in/thulasi/","Profile, apply, status"],
   ["Kerala PSC Home","KP","https://www.keralapsc.gov.in/","Official website"],
@@ -61,6 +64,7 @@ G.forEach(([title,color,items])=>{
   items.forEach(([n,b,u,d])=>{
     const a=document.createElement('a');a.className='card';a.href=u;
     a.dataset.s=(n+' '+d+' '+title).toLowerCase();
+    if(u.startsWith('app:')){a.href='#';a.addEventListener('click',e=>{e.preventDefault();try{PscApp.action(u.slice(4))}catch(x){}});}
     a.innerHTML='<div class="badge" style="background:'+color+'">'+b+'</div><div class="name">'+n+'</div><div class="desc">'+d+'</div>';
     grid.appendChild(a);
   });

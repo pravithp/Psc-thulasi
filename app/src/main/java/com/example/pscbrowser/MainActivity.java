@@ -350,7 +350,9 @@ public class MainActivity extends Activity {
         goFullscreen();
         applyWebDark();
         applyPointerMode();
-        web.loadUrl(START_URL);
+        String openUrl = getIntent() == null ? null : getIntent().getStringExtra("open_url");
+        web.loadUrl(openUrl != null ? openUrl : START_URL);
+        maybeCheckUpdateOnStart();
     }
 
     // ---------- file upload ----------
@@ -435,6 +437,191 @@ public class MainActivity extends Activity {
         android.webkit.CookieManager.getInstance().flush();
     }
 
+    // ---------- open from notification ----------
+    @Override
+    protected void onNewIntent(android.content.Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        String u = intent.getStringExtra("open_url");
+        if (u != null) web.loadUrl(u);
+    }
+
+    // ---------- job alerts ----------
+    private static final String[] ALERT_ITEMS = {"Kerala jobs", "Central jobs and RRB", "Uniform and Defence",
+        "8th pass", "10th pass", "12th pass (Plus Two)", "ITI", "Diploma", "Any graduate"};
+
+    private void showAlertSettings() {
+        SharedPreferences ap = JobAlerts.prefs(this);
+        String quals = "," + ap.getString("quals", "") + ",";
+        final boolean[] on = new boolean[ALERT_ITEMS.length];
+        on[0] = ap.getBoolean("kerala", true);
+        on[1] = ap.getBoolean("central", false);
+        on[2] = ap.getBoolean("uniform", false);
+        for (int i = 0; i < JobAlerts.QUAL_KEYS.length; i++) on[3 + i] = quals.contains("," + JobAlerts.QUAL_KEYS[i] + ",");
+        new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            .setTitle("Job alerts")
+            .setMultiChoiceItems(ALERT_ITEMS, on, (d, i, c) -> on[i] = c)
+            .setPositiveButton("Save", (d, w) -> {
+                saveAlertChoices(on);
+                boolean any = (on[0] || on[1] || on[2]);
+                if (any) {
+                    if (Build.VERSION.SDK_INT >= 33 && !JobAlerts.canNotify(this)) {
+                        requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 5);
+                    }
+                    JobAlerts.prefs(this).edit().remove("seen").apply(); // fresh start, no flood
+                    JobAlerts.schedule(this);
+                    Toast.makeText(this, "Job alerts on. Checking every few hours.", Toast.LENGTH_LONG).show();
+                    new Thread(() -> {
+                        try { JobAlerts.notifyNew(getApplicationContext(), JobAlerts.fetch(getApplicationContext())); }
+                        catch (Exception ignored) { }
+                    }).start();
+                } else {
+                    JobAlerts.cancel(this);
+                    Toast.makeText(this, "Job alerts off", Toast.LENGTH_SHORT).show();
+                }
+            })
+            .setNeutralButton("Check now", (d, w) -> {
+                saveAlertChoices(on);
+                Toast.makeText(this, "Checking...", Toast.LENGTH_SHORT).show();
+                new Thread(() -> {
+                    try {
+                        final java.util.List<JobAlerts.Job> jobs = JobAlerts.fetch(getApplicationContext());
+                        runOnUiThread(() -> showJobList(jobs));
+                    } catch (Exception e) {
+                        runOnUiThread(() -> new android.app.AlertDialog.Builder(this,
+                            android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                            .setTitle("Could not check")
+                            .setMessage(String.valueOf(e.getMessage()))
+                            .setPositiveButton("OK", null).show());
+                    }
+                }).start();
+            })
+            .setNegativeButton("Cancel", null)
+            .show();
+    }
+
+    private void saveAlertChoices(boolean[] on) {
+        StringBuilder q = new StringBuilder();
+        for (int i = 0; i < JobAlerts.QUAL_KEYS.length; i++) {
+            if (on[3 + i]) q.append(q.length() > 0 ? "," : "").append(JobAlerts.QUAL_KEYS[i]);
+        }
+        JobAlerts.prefs(this).edit().putBoolean("kerala", on[0]).putBoolean("central", on[1])
+            .putBoolean("uniform", on[2]).putString("quals", q.toString()).apply();
+    }
+
+    private void showJobList(final java.util.List<JobAlerts.Job> jobs) {
+        if (jobs.isEmpty()) {
+            new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle("No matching jobs found")
+                .setMessage("The pages were read, but nothing matched your choices.")
+                .setPositiveButton("OK", null).show();
+            return;
+        }
+        int n = Math.min(jobs.size(), 40);
+        String[] names = new String[n];
+        for (int i = 0; i < n; i++) names[i] = jobs.get(i).title;
+        new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            .setTitle(jobs.size() + " matching jobs")
+            .setItems(names, (d, i) -> web.loadUrl(jobs.get(i).url))
+            .setNegativeButton("Close", null)
+            .show();
+    }
+
+    // ---------- app update ----------
+    private int currentBuild() {
+        try {
+            String v = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+            return Integer.parseInt(v.substring(v.lastIndexOf('.') + 1));
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+    private void maybeCheckUpdateOnStart() {
+        long last = prefs.getLong("update_checked", 0);
+        if (System.currentTimeMillis() - last < 20L * 3600 * 1000) return;
+        prefs.edit().putLong("update_checked", System.currentTimeMillis()).apply();
+        checkUpdate(false);
+    }
+
+    private void checkUpdate(final boolean manual) {
+        final String token = store.get("gh_token");
+        if (manual) Toast.makeText(this, "Checking for update...", Toast.LENGTH_SHORT).show();
+        new Thread(() -> {
+            try {
+                final UpdateChecker.Info info = UpdateChecker.latest(token);
+                runOnUiThread(() -> {
+                    if (info.number > currentBuild()) promptUpdate(info, token);
+                    else if (manual) Toast.makeText(this, "You have the latest version (1." + currentBuild() + ")",
+                        Toast.LENGTH_LONG).show();
+                });
+            } catch (UpdateChecker.AuthException e) {
+                if (manual) runOnUiThread(this::askToken);
+            } catch (Exception e) {
+                if (manual) runOnUiThread(() -> Toast.makeText(this, "Update check failed: " + e.getMessage(),
+                    Toast.LENGTH_LONG).show());
+            }
+        }).start();
+    }
+
+    private void askToken() {
+        final android.widget.EditText in = new android.widget.EditText(this);
+        in.setSingleLine(true);
+        in.setHint("GitHub token");
+        FrameLayout box = new FrameLayout(this);
+        box.setPadding(dp(20), dp(8), dp(20), 0);
+        box.addView(in, new FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            .setTitle("GitHub token needed")
+            .setMessage("The app's GitHub repository is private. Paste a read-only token for it "
+                + "(GitHub > Settings > Developer settings > Fine-grained tokens > only this repo > Contents: Read-only). "
+                + "It is stored encrypted on this phone.")
+            .setView(box)
+            .setPositiveButton("Save", (d, w) -> {
+                String t = in.getText().toString().trim();
+                if (t.isEmpty()) return;
+                store.put("gh_token", t);
+                checkUpdate(true);
+            })
+            .setNegativeButton("Cancel", null)
+            .show();
+    }
+
+    private void promptUpdate(final UpdateChecker.Info info, final String token) {
+        new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            .setTitle("Update available")
+            .setMessage("New version " + info.tag + " is ready. You have 1." + currentBuild() + ".")
+            .setPositiveButton("Download and install", (d, w) -> {
+                Toast.makeText(this, "Downloading...", Toast.LENGTH_SHORT).show();
+                new Thread(() -> {
+                    try {
+                        final java.io.File f = UpdateChecker.download(getApplicationContext(), info, token);
+                        runOnUiThread(() -> installApk(f));
+                    } catch (Exception e) {
+                        runOnUiThread(() -> Toast.makeText(this, "Download failed: " + e.getMessage(),
+                            Toast.LENGTH_LONG).show());
+                    }
+                }).start();
+            })
+            .setNegativeButton("Later", null)
+            .show();
+    }
+
+    private void installApk(java.io.File f) {
+        if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+            Toast.makeText(this, "Allow installs from this app, then check for update again", Toast.LENGTH_LONG).show();
+            startActivity(new android.content.Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                android.net.Uri.parse("package:" + getPackageName())));
+            return;
+        }
+        android.net.Uri uri = androidx.core.content.FileProvider.getUriForFile(this,
+            getPackageName() + ".fileprovider", f);
+        startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW)
+            .setDataAndType(uri, "application/vnd.android.package-archive")
+            .addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION));
+    }
+
     // ---------- saved passwords ----------
     private static final String HOOK_JS =
         "(function(){if(window.__pscHook)return;window.__pscHook=true;"
@@ -449,6 +636,16 @@ public class MainActivity extends Activity {
         + "document.addEventListener('keydown',function(e){if(e.key==='Enter')grab();},true);})();";
 
     private class Bridge {
+        @android.webkit.JavascriptInterface
+        public void action(String a) {
+            runOnUiThread(() -> {
+                String u = web.getUrl();
+                if (u == null || !u.startsWith("file:")) return; // only our own home page may do this
+                if ("alerts".equals(a)) showAlertSettings();
+                else if ("update".equals(a)) checkUpdate(true);
+            });
+        }
+
         @android.webkit.JavascriptInterface
         public void onLogin(String host, String user, String pass) {
             runOnUiThread(() -> offerSave(host, user, pass));
