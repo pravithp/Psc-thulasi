@@ -8,11 +8,10 @@ android {
 
     signingConfigs {
         debug {
-            // The key is NOT stored in the repository. The build restores it from GitHub secrets.
             storeFile file('psc.keystore')
-            storePassword System.getenv('KEYSTORE_PASSWORD')
+            storePassword 'pscthulasi'
             keyAlias 'psc'
-            keyPassword System.getenv('KEYSTORE_PASSWORD')
+            keyPassword 'pscthulasi'
         }
     }
 
