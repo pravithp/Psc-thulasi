@@ -382,6 +382,7 @@ public class MainActivity extends Activity {
                 pulling = false;
                 swipe.setRefreshing(false);
                 saveCookies(url);
+                recordRecent(url, v.getTitle());
                 v.evaluateJavascript(HOOK_JS, null);
             }
         });
@@ -699,6 +700,21 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void recordRecent(String url, String title) {
+        String h = hostOf(url);
+        if (h == null || url == null || !url.startsWith("http")) return;
+        try {
+            org.json.JSONArray old = new org.json.JSONArray(prefs.getString("recent", "[]"));
+            org.json.JSONArray out = new org.json.JSONArray();
+            out.put(new org.json.JSONObject().put("t", title == null || title.isEmpty() ? h : title).put("u", url));
+            for (int i = 0; i < old.length() && out.length() < 6; i++) {
+                if (!h.equals(hostOf(old.getJSONObject(i).optString("u")))) out.put(old.get(i));
+            }
+            prefs.edit().putString("recent", out.toString()).apply();
+        } catch (Exception ignored) {
+        }
+    }
+
     private org.json.JSONArray bookmarks() {
         try { return new org.json.JSONArray(prefs.getString("bookmarks", "[]")); }
         catch (Exception e) { return new org.json.JSONArray(); }
@@ -843,6 +859,13 @@ public class MainActivity extends Activity {
                 if ("settings".equals(a)) showSettings();
                 else if ("update".equals(a)) checkUpdate(true);
             });
+        }
+
+        @android.webkit.JavascriptInterface
+        public String getRecent() {
+            String u = web.getUrl();
+            if (u == null || !u.startsWith("file:")) return "[]";
+            return prefs.getString("recent", "[]");
         }
 
         @android.webkit.JavascriptInterface

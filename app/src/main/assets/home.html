@@ -4,66 +4,90 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Home</title>
 <style>
-:root{--bg:#0b0f0e;--card:#141b19;--line:#26312d;--text:#e6edea;--mute:#8fa39b;--acc:#6fcf78}
+:root{--bg:#0b0f0e;--card:#141b19;--line:#243029;--text:#e6edea;--mute:#8fa39b;--acc:#6fcf78}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 system-ui,sans-serif;padding:44px 16px 40px}
-header{display:flex;align-items:center;gap:14px;margin-bottom:18px;padding-right:56px}
-header img{width:56px;height:56px;border-radius:14px}
-h1{font-size:22px;margin:0}
-header p{margin:2px 0 0;color:var(--mute);font-size:13px}
-.field{display:flex;gap:8px;margin:10px 0}
-input{flex:1;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:999px;color:var(--text);font-size:15px;padding:13px 18px;outline:none}
-input:focus{border-color:var(--acc)}
-button{background:var(--acc);color:#0b0f0e;border:0;border-radius:999px;font-weight:700;font-size:15px;padding:0 20px}
-h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:26px 4px 10px}
+body{margin:0;background:radial-gradient(120% 60% at 0% 0%,#10281c 0%,var(--bg) 55%) no-repeat,var(--bg);color:var(--text);font:16px/1.4 system-ui,sans-serif;padding:46px 16px 48px}
+header{display:flex;align-items:center;gap:14px;padding-right:56px;margin-bottom:20px}
+header img{width:52px;height:52px;border-radius:15px;box-shadow:0 4px 18px #6fcf7833}
+.hi{color:var(--acc);font-size:13px;font-weight:600}
+h1{font-size:24px;margin:1px 0 0;letter-spacing:-.01em}
+.search{position:relative;margin-bottom:10px}
+.search svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:20px;height:20px;stroke:var(--mute);fill:none;stroke-width:2;stroke-linecap:round}
+input{width:100%;background:#111816;border:1px solid var(--line);border-radius:18px;color:var(--text);font-size:15.5px;padding:15px 18px 15px 46px;outline:none}
+input:focus{border-color:var(--acc);box-shadow:0 0 0 3px #6fcf7822}
+form.addr{display:flex;gap:8px}
+form.addr input{padding-left:18px}
+form.addr button{background:var(--acc);color:#0b0f0e;border:0;border-radius:16px;font-weight:700;font-size:15px;padding:0 20px}
+.hero{display:flex;align-items:center;gap:14px;margin:18px 0 6px;padding:18px;border-radius:24px;text-decoration:none;color:var(--text);background:linear-gradient(135deg,#1d4a2c 0%,#12301f 55%,#0f2219 100%);border:1px solid #2f6a40;box-shadow:0 10px 30px #00000066}
+.hero:active{transform:scale(.99)}
+.hero .lg{width:56px;height:56px;border-radius:17px;background:#0b0f0e;display:grid;place-items:center;flex:none;overflow:hidden}
+.hero .lg img{width:40px;height:40px;object-fit:contain}
+.hero b{font-size:18px;display:block}
+.hero span{color:#b7d6bf;font-size:13px}
+.hero .go{margin-left:auto;width:36px;height:36px;border-radius:50%;background:var(--acc);display:grid;place-items:center;flex:none}
+.hero .go svg{width:18px;height:18px;stroke:#0b0f0e;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:26px 4px 10px;display:flex;align-items:center;gap:8px}
+h2:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--c,var(--acc))}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-a.card{display:flex;flex-direction:column;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;text-decoration:none;color:inherit;min-height:104px}
+a.card{display:flex;align-items:center;gap:11px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;text-decoration:none;color:inherit;min-height:66px}
 a.card:active{background:#1d2824;border-color:var(--acc)}
-.badge{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-weight:800;font-size:14px;color:#0b0f0e}
-.name{font-weight:650;font-size:15px}
-.desc{color:var(--mute);font-size:12.5px}
+.tile{width:42px;height:42px;border-radius:13px;flex:none;display:grid;place-items:center;font-weight:800;font-size:14px;color:#0b0f0e;overflow:hidden;position:relative}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:6px}
+.name{font-weight:650;font-size:14px;line-height:1.2}
+.desc{color:var(--mute);font-size:11.5px;margin-top:2px;line-height:1.25}
+.txt{min-width:0}
 .none{display:none;color:var(--mute);text-align:center;margin-top:30px}
 </style></head><body>
-<header><img src="logo.png" alt=""><div><h1>PSC Thulasi</h1><p>Jobs and notifications, one tap away</p></div></header>
+<header><img src="logo.png" alt=""><div><div class="hi" id="hi"></div><h1>PSC Thulasi</h1></div></header>
 
-<div class="field"><input id="q" type="search" placeholder="Search sites" autocomplete="off"></div>
-<form class="field" id="go"><input id="addr" type="url" inputmode="url" placeholder="Open any address" autocomplete="off"><button>Go</button></form>
+<div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search sites" autocomplete="off"></div>
+<form class="addr" id="go"><input id="addr" type="url" inputmode="url" placeholder="Open any address" autocomplete="off"><button>Go</button></form>
+
+<a class="hero" href="https://thulasi.psc.kerala.gov.in/thulasi/" data-s="thulasi login apply profile kerala psc">
+  <div class="lg"><img src="logo.png" alt=""></div>
+  <div><b>Thulasi</b><span>Login, profile and apply</span></div>
+  <div class="go"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+</a>
 
 <div id="list"></div>
 <div class="none" id="none">No site matches</div>
 
 <script>
+var h=new Date().getHours();
+document.getElementById('hi').textContent=h<5?'Good night':h<12?'Good morning':h<17?'Good afternoon':'Good evening';
 const G=[
  ["Kerala PSC","#6fcf78",[
-  ["Thulasi Login / Apply","TH","https://thulasi.psc.kerala.gov.in/thulasi/","Profile, apply, status"],
-  ["Kerala PSC Home","KP","https://www.keralapsc.gov.in/","Official website"],
-  ["PSC Notifications","N","https://www.keralapsc.gov.in/notifications","New vacancies"],
-  ["PSC Latest Updates","L","https://www.keralapsc.gov.in/latest","Lists, results, news"]]],
+  ["Kerala PSC Home","https://www.keralapsc.gov.in/","Official website"],
+  ["PSC Notifications","https://www.keralapsc.gov.in/notifications","New vacancies"],
+  ["PSC Latest Updates","https://www.keralapsc.gov.in/latest","Lists, results, news"]]],
  ["Central jobs","#7fb8ff",[
-  ["SSC Home","SS","https://ssc.gov.in/","Staff Selection Commission"],
-  ["UPSC Home","UP","https://upsc.gov.in/","Civil services and more"],
-  ["UPSC Exam Calendar","UC","https://upsc.gov.in/examination-calendar/","Yearly schedule"],
-  ["Railway RRB Apply","RR","https://www.rrbapply.gov.in/","Railway recruitment"],
-  ["NTA","NT","https://nta.ac.in/","National Testing Agency"]]],
+  ["SSC Home","https://ssc.gov.in/","Staff Selection"],
+  ["UPSC Home","https://upsc.gov.in/","Civil services and more"],
+  ["UPSC Exam Calendar","https://upsc.gov.in/examination-calendar/","Yearly schedule"],
+  ["Railway RRB Apply","https://www.rrbapply.gov.in/","Railway recruitment"],
+  ["NTA","https://nta.ac.in/","National Testing Agency"]]],
  ["Banking","#ffc857",[
-  ["IBPS","IB","https://www.ibps.in/","Bank exams"],
-  ["SBI Careers","SB","https://sbi.co.in/web/careers","State Bank jobs"],
-  ["RBI Opportunities","RB","https://opportunities.rbi.org.in/","Reserve Bank jobs"]]],
+  ["IBPS","https://www.ibps.in/","Bank exams"],
+  ["SBI Careers","https://sbi.co.in/web/careers","State Bank jobs"],
+  ["RBI Opportunities","https://opportunities.rbi.org.in/","Reserve Bank jobs"]]],
  ["Job portals","#ff9bd2",[
-  ["Employment News","EN","https://employmentnews.gov.in/","Weekly job news"],
-  ["National Career Service","NC","https://www.ncs.gov.in/","Government job portal"]]]
+  ["Employment News","https://employmentnews.gov.in/","Weekly job news"],
+  ["National Career Service","https://www.ncs.gov.in/","Government job portal"]]]
 ];
-try{const b=JSON.parse(PscApp.getBookmarks());if(b.length)G.unshift(["Bookmarks","#ffd6a5",b.map(x=>[x.t||x.u,"*",x.u,x.u.replace(/^https?:\/\//,'')])]);}catch(e){}
+try{const r=JSON.parse(PscApp.getRecent());if(r.length)G.unshift(["Recent","#c7a6ff",r.map(x=>[x.t||x.u,x.u,x.u.replace(/^https?:\/\//,'').replace(/\/$/,'')])]);}catch(e){}
+try{const b=JSON.parse(PscApp.getBookmarks());if(b.length)G.unshift(["Bookmarks","#ffd6a5",b.map(x=>[x.t||x.u,x.u,x.u.replace(/^https?:\/\//,'')])]);}catch(e){}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 const list=document.getElementById('list');
 G.forEach(([title,color,items])=>{
   const s=document.createElement('section');
-  s.innerHTML='<h2>'+title+'</h2><div class="grid"></div>';
+  s.innerHTML='<h2 style="--c:'+color+'">'+title+'</h2><div class="grid"></div>';
   const grid=s.querySelector('.grid');
-  items.forEach(([n,b,u,d])=>{
+  items.forEach(([n,u,d])=>{
     const a=document.createElement('a');a.className='card';a.href=u;
     a.dataset.s=(n+' '+d+' '+title).toLowerCase();
-    if(u.startsWith('app:')){a.href='#';a.addEventListener('click',e=>{e.preventDefault();try{PscApp.action(u.slice(4))}catch(x){}});}
-    a.innerHTML='<div class="badge" style="background:'+color+'">'+b+'</div><div class="name">'+n+'</div><div class="desc">'+d+'</div>';
+    let host='';try{host=new URL(u).hostname}catch(e){}
+    const ini=esc(n.replace(/[^A-Za-z0-9 ]/g,'').split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'*');
+    a.innerHTML='<div class="tile" style="background:'+color+'">'+ini+'<img alt="" src="https://www.google.com/s2/favicons?domain='+encodeURIComponent(host)+'&sz=128" onerror="this.remove()" onload="if(this.naturalWidth<24)this.remove()"></div><div class="txt"><div class="name">'+esc(n)+'</div><div class="desc">'+esc(d)+'</div></div>';
     grid.appendChild(a);
   });
   list.appendChild(s);
@@ -75,7 +99,8 @@ document.getElementById('q').addEventListener('input',e=>{
     sec.querySelectorAll('a.card').forEach(c=>{const m=!t||c.dataset.s.includes(t);c.style.display=m?'':'none';if(m)vis=true});
     sec.style.display=vis?'':'none';if(vis)any=true;
   });
-  document.getElementById('none').style.display=any?'none':'block';
+  const hero=document.querySelector('.hero'),hm=!t||hero.dataset.s.includes(t);hero.style.display=hm?'':'none';
+  document.getElementById('none').style.display=(any||hm)?'none':'block';
 });
 document.getElementById('go').addEventListener('submit',e=>{
   e.preventDefault();let u=document.getElementById('addr').value.trim();
