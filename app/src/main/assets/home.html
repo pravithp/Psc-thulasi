@@ -6,8 +6,8 @@
 <style>
 :root{--bg:#0b0f0e;--card:#141b19;--line:#26312d;--text:#e6edea;--mute:#8fa39b;--acc:#6fcf78}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 system-ui,sans-serif;padding:44px 16px 140px}
-header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 system-ui,sans-serif;padding:44px 16px 40px}
+header{display:flex;align-items:center;gap:14px;margin-bottom:18px;padding-right:56px}
 header img{width:56px;height:56px;border-radius:14px}
 h1{font-size:22px;margin:0}
 header p{margin:2px 0 0;color:var(--mute);font-size:13px}
@@ -34,9 +34,6 @@ a.card:active{background:#1d2824;border-color:var(--acc)}
 
 <script>
 const G=[
- ["App","#e6edea",[
-  ["Settings","SE","app:settings","Autofill, bookmarks, pointer"],
-  ["Check for update","UP","app:update","Install the newest version"]]],
  ["Kerala PSC","#6fcf78",[
   ["Thulasi Login / Apply","TH","https://thulasi.psc.kerala.gov.in/thulasi/","Profile, apply, status"],
   ["Kerala PSC Home","KP","https://www.keralapsc.gov.in/","Official website"],

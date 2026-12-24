@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings</title>
+<style>
+:root{--bg:#0b0f0e;--card:#141b19;--line:#26312d;--text:#e6edea;--mute:#8fa39b;--acc:#6fcf78;--red:#ff7a7a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 system-ui,sans-serif}
+body{padding:40px 16px 40px;min-height:100vh}
+.top{display:flex;align-items:center;gap:6px;margin:0 0 6px -8px}
+.top h1{font-size:22px;margin:0}
+.back{width:44px;height:44px;border:0;background:none;color:var(--text);display:grid;place-items:center;border-radius:50%;padding:0}
+.back:active{background:#1d2824}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:24px 6px 8px}
+.group{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.row{display:flex;align-items:center;gap:14px;padding:14px 16px;border:0;background:none;width:100%;color:inherit;font:inherit;text-align:left}
+.row+.row{border-top:1px solid var(--line)}
+button.row:active{background:#1d2824}
+.ico{width:38px;height:38px;border-radius:12px;background:#1d2824;color:var(--acc);display:grid;place-items:center;flex:none}
+.txt{flex:1;min-width:0}
+.t{font-weight:600;font-size:15.5px}
+.s{color:var(--mute);font-size:12.5px;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chev{color:var(--mute);width:20px;height:20px;flex:none}
+.off{opacity:.38;pointer-events:none}
+.seg{display:flex;background:#0e1413;border:1px solid var(--line);border-radius:999px;padding:3px;flex:none}
+.seg button{border:0;background:none;color:var(--mute);font-weight:700;font-size:13px;padding:7px 13px;border-radius:999px}
+.seg button.on{background:var(--acc);color:#0b0f0e}
+.sw{width:46px;height:28px;border-radius:999px;background:#2a3532;position:relative;flex:none;transition:background .2s}
+.sw:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#cfd8d4;transition:transform .2s}
+.sw.on{background:var(--acc)}
+.sw.on:after{transform:translateX(18px);background:#0b0f0e}
+.del{width:40px;height:40px;border:0;border-radius:50%;background:none;color:var(--red);display:grid;place-items:center;flex:none;padding:0}
+.del:active{background:#2a1a1a}
+.empty{color:var(--mute);text-align:center;padding:40px 10px}
+.view{display:none}.view.on{display:block}
+</style></head><body>
+
+<div class="view on" id="v-main">
+  <div class="top"><button class="back" onclick="PscSettings.close()" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h1>Settings</h1></div>
+
+  <h2>Passwords</h2>
+  <div class="group">
+    <button class="row" id="r-autofill" onclick="PscSettings.act('autofill')">
+      <span class="ico"><svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg></span>
+      <span class="txt"><div class="t">Autofill this page</div><div class="s" id="s-autofill"></div></span>
+    </button>
+    <button class="row" onclick="show('pw')">
+      <span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+      <span class="txt"><div class="t">Saved passwords</div><div class="s" id="s-pw"></div></span>
+      <svg class="chev" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+  </div>
+
+  <h2>Pages</h2>
+  <div class="group">
+    <button class="row" id="r-bookmark" onclick="PscSettings.act('bookmark')">
+      <span class="ico"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></span>
+      <span class="txt"><div class="t">Bookmark this page</div><div class="s" id="s-bookmark"></div></span>
+    </button>
+    <button class="row" onclick="show('bm')">
+      <span class="ico"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></span>
+      <span class="txt"><div class="t">Bookmarks</div><div class="s" id="s-bm"></div></span>
+      <svg class="chev" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+    <button class="row" onclick="toggleZoom()">
+      <span class="ico"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35M11 8v6M8 11h6"/></svg></span>
+      <span class="txt"><div class="t">Remember zoom</div><div class="s">Keep each site's zoom level</div></span>
+      <span class="sw" id="sw-zoom"></span>
+    </button>
+  </div>
+
+  <h2>Pointer</h2>
+  <div class="group">
+    <div class="row">
+      <span class="ico"><svg viewBox="0 0 24 24"><path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/><path d="M13 13l6 6"/></svg></span>
+      <span class="txt"><div class="t">Pointer size</div><div class="s">Turn the pointer on from the bar on a site</div></span>
+      <span class="seg" id="seg"><button onclick="setSize(0)">S</button><button onclick="setSize(1)">M</button><button onclick="setSize(2)">L</button></span>
+    </div>
+  </div>
+
+  <h2>App</h2>
+  <div class="group">
+    <button class="row" onclick="PscSettings.act('update')">
+      <span class="ico"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></span>
+      <span class="txt"><div class="t">Check for update</div><div class="s">Install the newest version</div></span>
+    </button>
+    <div class="row">
+      <span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span>
+      <span class="txt"><div class="t">Version</div><div class="s" id="s-ver"></div></span>
+    </div>
+  </div>
+</div>
+
+<div class="view" id="v-pw">
+  <div class="top"><button class="back" onclick="show('main')" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h1>Saved passwords</h1></div>
+  <div class="group" id="l-pw"></div>
+</div>
+
+<div class="view" id="v-bm">
+  <div class="top"><button class="back" onclick="show('main')" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h1>Bookmarks</h1></div>
+  <div class="group" id="l-bm"></div>
+</div>
+
+<script>
+var P=window.PscSettings,S={},cur='main';
+var TRASH='<svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>';
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function show(v){cur=v;['main','pw','bm'].forEach(function(n){document.getElementById('v-'+n).classList.toggle('on',n===v)});window.scrollTo(0,0);if(v==='pw')drawPw();if(v==='bm')drawBm();}
+function load(){S=JSON.parse(P.state());
+  document.getElementById('r-autofill').classList.toggle('off',S.home);
+  document.getElementById('r-bookmark').classList.toggle('off',S.home);
+  document.getElementById('s-autofill').textContent=S.home?'Open a site first':S.host;
+  document.getElementById('s-bookmark').textContent=S.home?'Open a site first':S.host;
+  document.getElementById('s-pw').textContent=S.pw?S.pw+' saved':'None yet';
+  document.getElementById('s-bm').textContent=S.bm?S.bm+' saved':'None yet';
+  document.getElementById('s-ver').textContent=S.ver;
+  document.getElementById('sw-zoom').classList.toggle('on',S.zoom);
+  var b=document.querySelectorAll('#seg button');for(var i=0;i<b.length;i++)b[i].classList.toggle('on',i===S.ps);
+  show('main');}
+function setSize(n){P.setPointer(n);S.ps=n;var b=document.querySelectorAll('#seg button');for(var i=0;i<b.length;i++)b[i].classList.toggle('on',i===n);}
+function toggleZoom(){S.zoom=!S.zoom;P.setZoom(S.zoom);document.getElementById('sw-zoom').classList.toggle('on',S.zoom);}
+function drawPw(){var a=JSON.parse(P.passwords()),h='';
+  a.forEach(function(x,i){h+='<div class="row"><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><span class="txt"><div class="t">'+esc(x.h)+'</div><div class="s">'+esc(x.u||'(no username)')+'</div></span><button class="del" data-i="'+i+'" aria-label="Delete">'+TRASH+'</button></div>';});
+  var l=document.getElementById('l-pw');l.innerHTML=h||'<div class="empty">No saved passwords</div>';
+  l.querySelectorAll('.del').forEach(function(b){b.onclick=function(){P.delPassword(a[+b.dataset.i].h);S.pw--;drawPw();document.getElementById('s-pw').textContent=S.pw?S.pw+' saved':'None yet';};});}
+function drawBm(){var a=JSON.parse(P.bookmarkList()),h='';
+  a.forEach(function(x,i){h+='<div class="row"><span class="ico"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></span><span class="txt"><div class="t">'+esc(x.t||x.u)+'</div><div class="s">'+esc(x.u)+'</div></span><button class="del" data-i="'+i+'" aria-label="Delete">'+TRASH+'</button></div>';});
+  var l=document.getElementById('l-bm');l.innerHTML=h||'<div class="empty">No bookmarks yet</div>';
+  l.querySelectorAll('.del').forEach(function(b){b.onclick=function(){P.delBookmark(+b.dataset.i);S.bm--;drawBm();document.getElementById('s-bm').textContent=S.bm?S.bm+' saved':'None yet';};});}
+function psBack(){if(cur!=='main'){show('main');return true;}return false;}
+</script></body></html>

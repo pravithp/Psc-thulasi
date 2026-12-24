@@ -31,6 +31,7 @@ import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 public class MainActivity extends Activity {
 
@@ -44,7 +45,13 @@ public class MainActivity extends Activity {
     private WebView web;
     private ProgressBar progress;
     private PointerLayer pointer;
-    private LinearLayout pill, navBack, navReload, navHome, navMode;
+    private LinearLayout pill, navBack, navHome, navMode;
+    private SwipeRefreshLayout swipe;
+    private WebView settingsView;
+    private ImageView gear;
+    private boolean onHome = true;
+    private Boolean chromeHome;
+    private boolean pulling;
     private FrameLayout bubble;
     private LeafLoader loader;
     private ImageView modeIcon;
@@ -144,6 +151,7 @@ public class MainActivity extends Activity {
     }
 
     private void onUserScroll() {
+        if (onHome) return;
         setCollapsed(true);
         handler.removeCallbacks(expandRun);
         handler.postDelayed(expandRun, 700);
@@ -171,6 +179,32 @@ public class MainActivity extends Activity {
             bubble.animate().alpha(0f).scaleX(0.5f).scaleY(0.5f).setDuration(180)
                 .withEndAction(() -> { if (!collapsed) bubble.setVisibility(View.INVISIBLE); }).start();
         }
+    }
+
+    /** Home shows only the settings icon. Sites show the floating bar and allow pull-to-refresh. */
+    private void updateChrome(String url) {
+        boolean home = url == null || url.startsWith("file:");
+        if (chromeHome != null && chromeHome == home) return;
+        chromeHome = home;
+        onHome = home;
+        handler.removeCallbacks(expandRun);
+        collapsed = false;
+        pill.animate().cancel();
+        bubble.animate().cancel();
+        swipe.setEnabled(!home);
+        gear.setVisibility(home ? View.VISIBLE : View.GONE);
+        bubble.setAlpha(0f);
+        bubble.setVisibility(View.INVISIBLE);
+        if (home) {
+            pill.setVisibility(View.GONE);
+        } else {
+            pill.setAlpha(1f);
+            pill.setScaleX(1f);
+            pill.setScaleY(1f);
+            pill.setTranslationX(0f);
+            pill.setVisibility(View.VISIBLE);
+        }
+        applyPointerMode();
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -201,7 +235,19 @@ public class MainActivity extends Activity {
         restoreCookies();
         web.addJavascriptInterface(new Bridge(), "PscApp");
         web.setDownloadListener(this::startDownload);
-        root.addView(web, new FrameLayout.LayoutParams(
+        swipe = new SwipeRefreshLayout(this);
+        swipe.setColorSchemeColors(NAV_ACTIVE);
+        swipe.setProgressBackgroundColorSchemeColor(Color.parseColor("#1A2220"));
+        swipe.setProgressViewOffset(false, dp(36), dp(96));
+        swipe.setOnChildScrollUpCallback((parent, child) -> web.getScrollY() > 0);
+        swipe.setOnRefreshListener(() -> {
+            pulling = true;
+            web.reload();
+            handler.postDelayed(() -> swipe.setRefreshing(false), 8000);
+        });
+        swipe.addView(web, new ViewGroup.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        root.addView(swipe, new FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         pointer = new PointerLayer(this, web);
@@ -233,14 +279,12 @@ public class MainActivity extends Activity {
         ImageView[] io = new ImageView[1];
         TextView[] lo = new TextView[1];
         navBack = navItem(R.drawable.ic_back, "Back", null, null);
-        navReload = navItem(R.drawable.ic_refresh, "Refresh", null, null);
         navHome = navItem(R.drawable.ic_home, "Home", null, null);
         navSettings = navItem(R.drawable.ic_settings, "Settings", null, null);
         navMode = navItem(R.drawable.ic_mouse, "Pointer", io, lo);
         modeIcon = io[0];
         modeLabel = lo[0];
         pill.addView(navBack);
-        pill.addView(navReload);
         pill.addView(navHome);
         pill.addView(navSettings);
         pill.addView(navMode);
@@ -264,11 +308,46 @@ public class MainActivity extends Activity {
         blp.bottomMargin = dp(29);
         root.addView(bubble, blp);
 
+        // Home page: one settings icon at the top
+        gear = new ImageView(this);
+        gear.setImageResource(R.drawable.ic_settings);
+        gear.setColorFilter(NAV_IDLE, PorterDuff.Mode.SRC_IN);
+        gear.setPadding(dp(11), dp(11), dp(11), dp(11));
+        gear.setBackground(glass(22));
+        gear.setElevation(dp(6));
+        FrameLayout.LayoutParams glp = new FrameLayout.LayoutParams(dp(44), dp(44), Gravity.TOP | Gravity.END);
+        glp.topMargin = dp(50);
+        glp.rightMargin = dp(16);
+        root.addView(gear, glp);
+
+        // Full-screen settings page (a local page above everything)
+        settingsView = new WebView(this);
+        settingsView.setBackgroundColor(BG);
+        settingsView.getSettings().setJavaScriptEnabled(true);
+        settingsView.getSettings().setTextZoom(100);
+        settingsView.addJavascriptInterface(new SettingsBridge(), "PscSettings");
+        settingsView.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView v, android.webkit.WebResourceRequest r) {
+                return true; // this page never navigates anywhere
+            }
+        });
+        settingsView.loadUrl("file:///android_asset/settings.html");
+        settingsView.setVisibility(View.GONE);
+        root.addView(settingsView, new FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
         web.setWebViewClient(new WebViewClient() {
             @Override
             public void onPageStarted(WebView v, String url, Bitmap icon) {
+                updateChrome(url);
                 progress.setVisibility(View.VISIBLE);
-                if (!url.startsWith("file:")) loader.show();
+                if (!url.startsWith("file:") && !pulling) loader.show();
+            }
+
+            @Override
+            public void doUpdateVisitedHistory(WebView v, String url, boolean isReload) {
+                updateChrome(url);
             }
 
             @Override
@@ -300,6 +379,8 @@ public class MainActivity extends Activity {
                 restoreZoom(url);
                 progress.setVisibility(View.INVISIBLE);
                 loader.hide();
+                pulling = false;
+                swipe.setRefreshing(false);
                 saveCookies(url);
                 v.evaluateJavascript(HOOK_JS, null);
             }
@@ -354,7 +435,7 @@ public class MainActivity extends Activity {
 
         navBack.setOnClickListener(v -> { if (web.canGoBack()) web.goBack(); });
         bubble.setOnClickListener(v -> { if (web.canGoBack()) web.goBack(); });
-        navReload.setOnClickListener(v -> web.reload());
+        gear.setOnClickListener(v -> showSettings());
         navHome.setOnClickListener(v -> web.loadUrl(START_URL));
         navSettings.setOnClickListener(v -> showSettings());
         navMode.setOnClickListener(v -> {
@@ -377,8 +458,8 @@ public class MainActivity extends Activity {
         setContentView(root);
         goFullscreen();
         applyWebDark();
-        applyPointerMode();
         String openUrl = getIntent() == null ? null : getIntent().getStringExtra("open_url");
+        updateChrome(openUrl != null ? openUrl : START_URL);
         web.loadUrl(openUrl != null ? openUrl : START_URL);
         if (!prefs.getBoolean("alerts_off", false)) { // job alerts are switched off for now
             JobAlerts.cancel(this);
@@ -504,57 +585,118 @@ public class MainActivity extends Activity {
         return new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle(title);
     }
 
-    private void showSettings() {
-        final String[] sizes = {"Small", "Medium", "Large"};
-        final int ps = prefs.getInt("pointer_size", 1);
-        final boolean rz = prefs.getBoolean("remember_zoom", true);
-        String[] items = {
-            "Autofill password on this page",
-            "Saved passwords",
-            "Bookmark this page",
-            "Remove a bookmark",
-            "Pointer size: " + sizes[ps],
-            "Remember zoom for each site: " + (rz ? "On" : "Off"),
-            "Check for app update"};
-        dlg("Settings").setItems(items, (d, i) -> {
-            switch (i) {
-                case 0: autofill(); break;
-                case 1: showSavedPasswords(); break;
-                case 2: addBookmark(); break;
-                case 3: removeBookmark(); break;
-                case 4:
-                    int n = (ps + 1) % 3;
-                    prefs.edit().putInt("pointer_size", n).apply();
-                    pointer.setSizeScale(POINTER_SCALES[n]);
-                    showSettings();
-                    break;
-                case 5:
-                    prefs.edit().putBoolean("remember_zoom", !rz).apply();
-                    showSettings();
-                    break;
-                default: checkUpdate(true);
-            }
-        }).setNegativeButton("Close", null).show();
+    private boolean settingsOpen() {
+        return settingsView.getVisibility() == View.VISIBLE;
     }
 
-    private void showSavedPasswords() {
-        final org.json.JSONObject c = store.getJson("creds");
-        final java.util.List<String> hosts = new java.util.ArrayList<>();
-        java.util.Iterator<String> it = c.keys();
-        while (it.hasNext()) hosts.add(it.next());
-        if (hosts.isEmpty()) {
-            Toast.makeText(this, "No saved passwords", Toast.LENGTH_SHORT).show();
-            return;
+    private void showSettings() {
+        if (settingsOpen()) return;
+        settingsView.evaluateJavascript("if(window.load)load()", null);
+        settingsView.setAlpha(0f);
+        settingsView.setTranslationY(dp(28));
+        settingsView.setVisibility(View.VISIBLE);
+        settingsView.animate().alpha(1f).translationY(0f).setDuration(220).start();
+    }
+
+    private void hideSettings() {
+        settingsView.animate().cancel();
+        settingsView.animate().alpha(0f).translationY(dp(28)).setDuration(180)
+            .withEndAction(() -> settingsView.setVisibility(View.GONE)).start();
+    }
+
+    /** Called only by our own local settings page. */
+    private class SettingsBridge {
+        @android.webkit.JavascriptInterface
+        public String state() {
+            try {
+                String u = web.getUrl();
+                org.json.JSONObject o = new org.json.JSONObject();
+                o.put("home", onHome);
+                o.put("host", onHome || hostOf(u) == null ? "" : hostOf(u));
+                o.put("ps", prefs.getInt("pointer_size", 1));
+                o.put("zoom", prefs.getBoolean("remember_zoom", true));
+                o.put("pw", store.getJson("creds").length());
+                o.put("bm", bookmarks().length());
+                o.put("ver", "1." + currentBuild());
+                return o.toString();
+            } catch (Exception e) {
+                return "{}";
+            }
         }
-        String[] names = new String[hosts.size()];
-        for (int i = 0; i < names.length; i++) {
-            names[i] = hosts.get(i) + "  (" + c.optJSONObject(hosts.get(i)).optString("u") + ")";
+
+        @android.webkit.JavascriptInterface
+        public String passwords() {
+            org.json.JSONArray out = new org.json.JSONArray();
+            try {
+                org.json.JSONObject c = store.getJson("creds");
+                java.util.Iterator<String> it = c.keys();
+                while (it.hasNext()) {
+                    String h = it.next();
+                    out.put(new org.json.JSONObject().put("h", h).put("u", c.getJSONObject(h).optString("u")));
+                }
+            } catch (Exception ignored) {
+            }
+            return out.toString();
         }
-        dlg("Tap one to delete").setItems(names, (d, i) -> {
-            c.remove(hosts.get(i));
+
+        @android.webkit.JavascriptInterface
+        public String bookmarkList() {
+            return bookmarks().toString();
+        }
+
+        @android.webkit.JavascriptInterface
+        public void delPassword(String host) {
+            org.json.JSONObject c = store.getJson("creds");
+            c.remove(host);
             store.putJson("creds", c);
-            Toast.makeText(this, "Deleted", Toast.LENGTH_SHORT).show();
-        }).setNegativeButton("Close", null).show();
+        }
+
+        @android.webkit.JavascriptInterface
+        public void delBookmark(int i) {
+            org.json.JSONArray a = bookmarks();
+            org.json.JSONArray out = new org.json.JSONArray();
+            for (int k = 0; k < a.length(); k++) if (k != i) out.put(a.opt(k));
+            prefs.edit().putString("bookmarks", out.toString()).apply();
+        }
+
+        @android.webkit.JavascriptInterface
+        public void setPointer(int n) {
+            if (n < 0 || n > 2) return;
+            prefs.edit().putInt("pointer_size", n).apply();
+            runOnUiThread(() -> pointer.setSizeScale(POINTER_SCALES[n]));
+        }
+
+        @android.webkit.JavascriptInterface
+        public void setZoom(boolean on) {
+            prefs.edit().putBoolean("remember_zoom", on).apply();
+        }
+
+        @android.webkit.JavascriptInterface
+        public void close() {
+            runOnUiThread(MainActivity.this::hideSettings);
+        }
+
+        @android.webkit.JavascriptInterface
+        public void act(String a) {
+            runOnUiThread(() -> {
+                switch (a) {
+                    case "autofill":
+                        if (onHome) return;
+                        hideSettings();
+                        autofill();
+                        break;
+                    case "bookmark":
+                        if (onHome) return;
+                        addBookmark();
+                        settingsView.evaluateJavascript("load()", null);
+                        break;
+                    case "update":
+                        checkUpdate(true);
+                        break;
+                    default:
+                }
+            });
+        }
     }
 
     private org.json.JSONArray bookmarks() {
@@ -582,22 +724,6 @@ public class MainActivity extends Activity {
             Toast.makeText(this, "Bookmarked. It shows on the Home page.", Toast.LENGTH_LONG).show();
         } catch (Exception ignored) {
         }
-    }
-
-    private void removeBookmark() {
-        final org.json.JSONArray a = bookmarks();
-        if (a.length() == 0) {
-            Toast.makeText(this, "No bookmarks yet", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        String[] names = new String[a.length()];
-        for (int i = 0; i < names.length; i++) names[i] = a.optJSONObject(i).optString("t");
-        dlg("Tap one to remove").setItems(names, (d, i) -> {
-            org.json.JSONArray out = new org.json.JSONArray();
-            for (int k = 0; k < a.length(); k++) if (k != i) out.put(a.opt(k));
-            prefs.edit().putString("bookmarks", out.toString()).apply();
-            Toast.makeText(this, "Removed", Toast.LENGTH_SHORT).show();
-        }).setNegativeButton("Close", null).show();
     }
 
     // ---------- app update ----------
@@ -786,7 +912,7 @@ public class MainActivity extends Activity {
 
     /** Pointer on = desktop-style pointer. Pointer off = normal touch browsing. */
     private void applyPointerMode() {
-        pointer.setVisibility(pointerOn ? View.VISIBLE : View.GONE);
+        pointer.setVisibility(pointerOn && !onHome ? View.VISIBLE : View.GONE);
         modeIcon.setImageResource(pointerOn ? R.drawable.ic_mouse : R.drawable.ic_touch);
         modeLabel.setText(pointerOn ? "Pointer" : "Touch");
         setNavActive(navMode, modeIcon, modeLabel, pointerOn);
@@ -794,6 +920,12 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+        if (settingsOpen()) {
+            settingsView.evaluateJavascript("psBack()", r -> {
+                if (!"true".equals(r)) hideSettings();
+            });
+            return;
+        }
         if (web.canGoBack()) web.goBack(); else super.onBackPressed();
     }
 
