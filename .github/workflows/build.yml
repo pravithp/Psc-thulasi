@@ -42,8 +42,9 @@ jobs:
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
+          NOTES: ${{ github.event.head_commit.message }}
         run: |
           cp app/build/outputs/apk/debug/app-debug.apk PSC-Browser.apk
           gh release create "v1.${{ github.run_number }}" PSC-Browser.apk \
             --title "PSC Browser v1.${{ github.run_number }}" \
-            --notes "PSC Thulasi in a small browser with a touch mouse pointer. One finger drag moves the pointer, tap clicks, two fingers scroll."
+            --notes "$NOTES"

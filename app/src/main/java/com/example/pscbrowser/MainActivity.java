@@ -53,6 +53,7 @@ public class MainActivity extends Activity {
     private volatile boolean onHome = true;
     private volatile String curUrl;
     private volatile boolean adsOn = true;
+    private String pendingApply;
     private Boolean chromeHome;
     private boolean pulling;
     private FrameLayout bubble;
@@ -403,6 +404,15 @@ public class MainActivity extends Activity {
                 swipe.setRefreshing(false);
                 saveCookies(url);
                 recordRecent(url, v.getTitle());
+                if (pendingApply != null && url != null && url.replaceAll("[#?].*$", "").replaceAll("/+$", "")
+                        .equals(pendingApply.replaceAll("[#?].*$", "").replaceAll("/+$", ""))) {
+                    pendingApply = null;
+                    v.evaluateJavascript(APPLY_JS, r -> {
+                        if (r != null && r.contains("none"))
+                            Toast.makeText(MainActivity.this, "Apply link not found. Use the Apply button on the page.",
+                                Toast.LENGTH_LONG).show();
+                    });
+                }
                 if (adsOn) v.evaluateJavascript(ADS_JS, null);
                 v.evaluateJavascript(HOOK_JS, null);
             }
@@ -862,24 +872,114 @@ public class MainActivity extends Activity {
             .show();
     }
 
+    private TextView label(String t, int sp, String color, boolean bold) {
+        TextView v = new TextView(this);
+        v.setText(t);
+        v.setTextSize(sp);
+        v.setTextColor(Color.parseColor(color));
+        if (bold) v.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        return v;
+    }
+
+    private TextView pillButton(String t, boolean filled) {
+        TextView b = label(t, 15, filled ? "#003918" : "#8AD98F", true);
+        b.setGravity(Gravity.CENTER);
+        b.setPadding(dp(22), dp(12), dp(22), dp(12));
+        GradientDrawable g = new GradientDrawable();
+        g.setCornerRadius(dp(24));
+        g.setColor(filled ? Color.parseColor("#8AD98F") : Color.TRANSPARENT);
+        b.setBackground(g);
+        return b;
+    }
+
     private void promptUpdate(final UpdateChecker.Info info, final String token) {
-        new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle("Update available")
-            .setMessage("New version " + info.tag + " is ready. You have 1." + currentBuild() + ".")
-            .setPositiveButton("Download and install", (d, w) -> {
-                Toast.makeText(this, "Downloading...", Toast.LENGTH_SHORT).show();
-                new Thread(() -> {
-                    try {
-                        final java.io.File f = UpdateChecker.download(getApplicationContext(), info, token);
-                        runOnUiThread(() -> installApk(f));
-                    } catch (Exception e) {
-                        runOnUiThread(() -> Toast.makeText(this, "Download failed: " + e.getMessage(),
-                            Toast.LENGTH_LONG).show());
-                    }
-                }).start();
-            })
-            .setNegativeButton("Later", null)
-            .show();
+        final android.app.Dialog d = new android.app.Dialog(this);
+        d.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(dp(24), dp(24), dp(24), dp(16));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(Color.parseColor("#1C211D"));
+        bg.setCornerRadius(dp(28));
+        card.setBackground(bg);
+
+        ImageView ic = new ImageView(this);
+        ic.setImageResource(R.drawable.ic_refresh);
+        ic.setColorFilter(Color.parseColor("#D6E8D3"), PorterDuff.Mode.SRC_IN);
+        ic.setPadding(dp(14), dp(14), dp(14), dp(14));
+        GradientDrawable icbg = new GradientDrawable();
+        icbg.setShape(GradientDrawable.OVAL);
+        icbg.setColor(Color.parseColor("#3C4B3C"));
+        ic.setBackground(icbg);
+        card.addView(ic, new LinearLayout.LayoutParams(dp(56), dp(56)));
+
+        TextView title = label("Update available", 22, "#E0E4DE", true);
+        title.setPadding(0, dp(16), 0, 0);
+        card.addView(title);
+        String mb = info.size > 0 ? String.format(java.util.Locale.US, "  \u00B7  %.1f MB", info.size / 1048576.0) : "";
+        TextView ver = label("Version 1." + currentBuild() + "  \u2192  " + info.tag.replaceFirst("^v", "") + mb,
+            14, "#8AD98F", false);
+        ver.setPadding(0, dp(4), 0, dp(14));
+        card.addView(ver);
+
+        if (!info.notes.isEmpty()) {
+            card.addView(label("What's new", 12, "#A7B0A5", true));
+            TextView nt = label(info.notes, 14, "#C1C9BE", false);
+            nt.setPadding(0, dp(6), 0, dp(6));
+            android.widget.ScrollView sv = new android.widget.ScrollView(this);
+            sv.addView(nt);
+            card.addView(sv, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(120)));
+        }
+
+        final ProgressBar pb = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        pb.setMax(100);
+        pb.setProgressTintList(android.content.res.ColorStateList.valueOf(NAV_ACTIVE));
+        pb.setVisibility(View.GONE);
+        LinearLayout.LayoutParams pbp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(6));
+        pbp.topMargin = dp(12);
+        card.addView(pb, pbp);
+        final TextView status = label("", 13, "#A7B0A5", false);
+        status.setPadding(0, dp(6), 0, 0);
+        card.addView(status);
+
+        LinearLayout row = new LinearLayout(this);
+        row.setGravity(Gravity.END);
+        row.setPadding(0, dp(12), 0, 0);
+        final TextView later = pillButton("Later", false);
+        final TextView go = pillButton("Update", true);
+        row.addView(later);
+        row.addView(go);
+        card.addView(row);
+        later.setOnClickListener(v -> d.dismiss());
+        go.setOnClickListener(v -> {
+            go.setEnabled(false);
+            later.setEnabled(false);
+            go.setAlpha(0.5f);
+            d.setCancelable(false);
+            pb.setVisibility(View.VISIBLE);
+            status.setText("Downloading...");
+            new Thread(() -> {
+                try {
+                    final java.io.File f = UpdateChecker.download(getApplicationContext(), info, token, pc ->
+                        runOnUiThread(() -> { pb.setProgress(pc); status.setText("Downloading " + pc + "%"); }));
+                    runOnUiThread(() -> { d.dismiss(); installApk(f); });
+                } catch (Exception e) {
+                    runOnUiThread(() -> {
+                        status.setText("Download failed: " + e.getMessage());
+                        go.setEnabled(true);
+                        later.setEnabled(true);
+                        go.setAlpha(1f);
+                        go.setText("Try again");
+                        d.setCancelable(true);
+                    });
+                }
+            }).start();
+        });
+        d.setContentView(card);
+        d.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
+        d.getWindow().setLayout((int) (getResources().getDisplayMetrics().widthPixels * 0.9f),
+            ViewGroup.LayoutParams.WRAP_CONTENT);
+        d.show();
     }
 
     private void installApk(java.io.File f) {
@@ -895,6 +995,13 @@ public class MainActivity extends Activity {
             .setDataAndType(uri, "application/vnd.android.package-archive")
             .addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION));
     }
+
+    /** Finds the "Apply Now" link on a job post and goes straight to it. */
+    private static final String APPLY_JS =
+        "(function(){var a=[].slice.call(document.querySelectorAll('a[href]')).filter(function(x){"
+        + "return /apply\\s*(now|online|here)|^apply$/i.test((x.innerText||'').trim())&&/^https?:/i.test(x.href)"
+        + "&&x.href.split('#')[0]!==location.href.split('#')[0];});"
+        + "if(a.length){location.href=a[0].href;return 'ok';}return 'none';})();";
 
     // ---------- ad blocker ----------
     private static final String[] AD_HOSTS = {
@@ -941,6 +1048,16 @@ public class MainActivity extends Activity {
                 if (u == null || !u.startsWith("file:")) return; // only our own home page may do this
                 if ("settings".equals(a)) showSettings();
                 else if ("update".equals(a)) checkUpdate(true);
+            });
+        }
+
+        @android.webkit.JavascriptInterface
+        public void applyJob(String url) {
+            if (!onHome || url == null || !url.startsWith("http")) return;
+            runOnUiThread(() -> {
+                pendingApply = url;
+                web.loadUrl(url);
+                handler.postDelayed(() -> pendingApply = null, 25000);
             });
         }
 

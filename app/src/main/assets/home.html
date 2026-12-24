@@ -61,6 +61,7 @@ a{color:inherit;text-decoration:none}
 .tags{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .tag{font-size:11px;padding:3px 9px;border-radius:8px;background:#3c4b3c;color:#d6e8d3}
 .tag.new{background:#8ad98f;color:#003918;font-weight:700}
+.ap{margin-left:auto;border:0;border-radius:999px;background:#8ad98f;color:#003918;font-weight:700;font-size:12.5px;padding:7px 15px}
 .tag.dt{background:none;color:var(--mute);padding-left:0}
 .more{display:block;width:100%;margin:6px 0 20px;padding:14px;border:0;border-radius:20px;background:#3c4b3c;color:#d6e8d3;font-size:14.5px;font-weight:600}
 .empty{color:var(--mute);text-align:center;margin-top:50px}
@@ -118,8 +119,9 @@ function jobHtml(j,i){
   var age=j.d?(Date.now()-new Date(j.d).getTime())/864e5:99;
   if(age<=3)tags='<span class="tag new">NEW</span>'+tags;
   if(j.d){var dd=new Date(j.d);tags+='<span class="tag dt">'+dd.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][dd.getMonth()]+'</span>'}
-  return '<a class="job" style="animation-delay:'+((i%10)*60)+'ms" href="'+esc(j.u)+'"><div class="av" style="background:'+JCOL[hash%JCOL.length]+'">'+esc(ini)+'</div><div style="min-width:0"><div class="jt">'+esc(org)+'</div>'+(rest?'<div class="jd">'+esc(rest)+'</div>':'')+'<div class="tags">'+tags+'</div></div></a>';
+  return '<a class="job" style="animation-delay:'+((i%10)*60)+'ms" href="'+esc(j.u)+'"><div class="av" style="background:'+JCOL[hash%JCOL.length]+'">'+esc(ini)+'</div><div style="min-width:0"><div class="jt">'+esc(org)+'</div>'+(rest?'<div class="jd">'+esc(rest)+'</div>':'')+'<div class="tags">'+tags+'<button class="ap" data-u="'+esc(j.u)+'" onclick="event.preventDefault();event.stopPropagation();applyBtn(this)">Apply ›</button></div></div></a>';
 }
+function applyBtn(b){try{PscApp.applyJob(b.dataset.u)}catch(e){}}
 function jobsList(reset){
   if(reset)JSHOW=10;
   var re=JKEY[JF]?new RegExp(JKEY[JF],'i'):null;

@@ -19,7 +19,8 @@ class UpdateChecker {
 
     static class Info {
         int number;
-        String tag, assetApi;
+        String tag, assetApi, notes = "";
+        long size;
     }
 
     static class AuthException extends IOException {
@@ -54,16 +55,24 @@ class UpdateChecker {
         Info i = new Info();
         i.tag = j.getString("tag_name");
         i.number = Integer.parseInt(i.tag.substring(i.tag.lastIndexOf('.') + 1));
+        i.notes = j.optString("body", "").trim();
         JSONArray assets = j.getJSONArray("assets");
         for (int k = 0; k < assets.length(); k++) {
             JSONObject a = assets.getJSONObject(k);
-            if (a.getString("name").endsWith(".apk")) i.assetApi = a.getString("url");
+            if (a.getString("name").endsWith(".apk")) {
+                i.assetApi = a.getString("url");
+                i.size = a.optLong("size", 0);
+            }
         }
         if (i.assetApi == null) throw new IOException("No APK in release");
         return i;
     }
 
-    static File download(Context ctx, Info info, String token) throws IOException {
+    interface Progress {
+        void on(int percent);
+    }
+
+    static File download(Context ctx, Info info, String token, Progress prog) throws IOException {
         HttpURLConnection c = open(info.assetApi, token, "application/octet-stream");
         c.setInstanceFollowRedirects(false);
         int code = c.getResponseCode();
@@ -77,7 +86,19 @@ class UpdateChecker {
         try (InputStream in = c.getInputStream(); FileOutputStream out = new FileOutputStream(f)) {
             byte[] buf = new byte[16384];
             int n;
-            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            long total = c.getContentLengthLong() > 0 ? c.getContentLengthLong() : info.size, done = 0;
+            int last = -1;
+            while ((n = in.read(buf)) > 0) {
+                out.write(buf, 0, n);
+                done += n;
+                if (prog != null && total > 0) {
+                    int pc = (int) Math.min(100, done * 100 / total);
+                    if (pc != last) {
+                        last = pc;
+                        prog.on(pc);
+                    }
+                }
+            }
         }
         return f;
     }
