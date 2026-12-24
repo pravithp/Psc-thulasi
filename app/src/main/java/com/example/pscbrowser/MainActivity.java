@@ -45,7 +45,8 @@ public class MainActivity extends Activity {
     private WebView web;
     private ProgressBar progress;
     private PointerLayer pointer;
-    private LinearLayout pill, navBack, navHome, navMode;
+    private LinearLayout pill, navBack, navHome, navMode, navStar;
+    private ImageView starIcon;
     private SwipeRefreshLayout swipe;
     private WebView settingsView;
     private ImageView gear;
@@ -86,6 +87,7 @@ public class MainActivity extends Activity {
         item.addView(iv, new LinearLayout.LayoutParams(dp(24), dp(24)));
         TextView tv = new TextView(this);
         tv.setText(label);
+        tv.setVisibility(View.GONE);
         tv.setTextSize(11);
         tv.setTextColor(NAV_IDLE);
         tv.setGravity(Gravity.CENTER);
@@ -95,8 +97,8 @@ public class MainActivity extends Activity {
         TypedValue tvv = new TypedValue();
         getTheme().resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, tvv, true);
         item.setForeground(getDrawable(tvv.resourceId));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(58), ViewGroup.LayoutParams.MATCH_PARENT);
-        lp.setMargins(dp(2), dp(5), dp(2), dp(5));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(48), ViewGroup.LayoutParams.MATCH_PARENT);
+        lp.setMargins(dp(2), dp(4), dp(2), dp(4));
         item.setLayoutParams(lp);
         if (iconOut != null) iconOut[0] = iv;
         if (labelOut != null) labelOut[0] = tv;
@@ -281,16 +283,20 @@ public class MainActivity extends Activity {
         navBack = navItem(R.drawable.ic_back, "Back", null, null);
         navHome = navItem(R.drawable.ic_home, "Home", null, null);
         navSettings = navItem(R.drawable.ic_settings, "Settings", null, null);
+        ImageView[] so = new ImageView[1];
+        navStar = navItem(R.drawable.ic_star, "Save", so, null);
+        starIcon = so[0];
         navMode = navItem(R.drawable.ic_mouse, "Pointer", io, lo);
         modeIcon = io[0];
         modeLabel = lo[0];
         pill.addView(navBack);
         pill.addView(navHome);
+        pill.addView(navStar);
         pill.addView(navSettings);
         pill.addView(navMode);
         FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams(
-            ViewGroup.LayoutParams.WRAP_CONTENT, dp(66), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-        plp.bottomMargin = dp(24);
+            ViewGroup.LayoutParams.WRAP_CONTENT, dp(58), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        plp.bottomMargin = dp(22);
         root.addView(pill, plp);
 
         // Small round Back button, shown while scrolling
@@ -303,9 +309,9 @@ public class MainActivity extends Activity {
         bubble.addView(bi, new FrameLayout.LayoutParams(dp(24), dp(24), Gravity.CENTER));
         bubble.setAlpha(0f);
         bubble.setVisibility(View.INVISIBLE);
-        FrameLayout.LayoutParams blp = new FrameLayout.LayoutParams(dp(56), dp(56), Gravity.BOTTOM | Gravity.START);
+        FrameLayout.LayoutParams blp = new FrameLayout.LayoutParams(dp(52), dp(52), Gravity.BOTTOM | Gravity.START);
         blp.leftMargin = dp(16);
-        blp.bottomMargin = dp(29);
+        blp.bottomMargin = dp(26);
         root.addView(bubble, blp);
 
         // Home page: one settings icon at the top
@@ -348,6 +354,7 @@ public class MainActivity extends Activity {
             @Override
             public void doUpdateVisitedHistory(WebView v, String url, boolean isReload) {
                 updateChrome(url);
+                updateStar();
             }
 
             @Override
@@ -439,6 +446,7 @@ public class MainActivity extends Activity {
         gear.setOnClickListener(v -> showSettings());
         navHome.setOnClickListener(v -> web.loadUrl(START_URL));
         navSettings.setOnClickListener(v -> showSettings());
+        navStar.setOnClickListener(v -> toggleBookmark());
         navMode.setOnClickListener(v -> {
             pointerOn = !pointerOn;
             prefs.edit().putBoolean("pointer_v2", pointerOn).apply();
@@ -720,6 +728,35 @@ public class MainActivity extends Activity {
         catch (Exception e) { return new org.json.JSONArray(); }
     }
 
+    private int bookmarkIndex(String u) {
+        org.json.JSONArray a = bookmarks();
+        for (int i = 0; i < a.length(); i++) if (u.equals(a.optJSONObject(i).optString("u"))) return i;
+        return -1;
+    }
+
+    private void updateStar() {
+        String u = web.getUrl();
+        boolean on = u != null && !u.startsWith("file:") && bookmarkIndex(u) >= 0;
+        starIcon.setImageResource(on ? R.drawable.ic_star_filled : R.drawable.ic_star);
+        starIcon.setColorFilter(on ? Color.parseColor("#FFC857") : NAV_IDLE, PorterDuff.Mode.SRC_IN);
+    }
+
+    private void toggleBookmark() {
+        String u = web.getUrl();
+        if (onHome || u == null || u.startsWith("data:")) return;
+        int idx = bookmarkIndex(u);
+        if (idx >= 0) {
+            org.json.JSONArray a = bookmarks();
+            org.json.JSONArray out = new org.json.JSONArray();
+            for (int k = 0; k < a.length(); k++) if (k != idx) out.put(a.opt(k));
+            prefs.edit().putString("bookmarks", out.toString()).apply();
+            Toast.makeText(this, "Bookmark removed", Toast.LENGTH_SHORT).show();
+        } else {
+            addBookmark();
+        }
+        updateStar();
+    }
+
     private void addBookmark() {
         String u = web.getUrl();
         if (u == null || u.startsWith("file:") || u.startsWith("data:")) {
@@ -737,7 +774,8 @@ public class MainActivity extends Activity {
             String t = web.getTitle();
             a.put(new org.json.JSONObject().put("t", t == null || t.isEmpty() ? u : t).put("u", u));
             prefs.edit().putString("bookmarks", a.toString()).apply();
-            Toast.makeText(this, "Bookmarked. It shows on the Home page.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Bookmarked", Toast.LENGTH_SHORT).show();
+            updateStar();
         } catch (Exception ignored) {
         }
     }

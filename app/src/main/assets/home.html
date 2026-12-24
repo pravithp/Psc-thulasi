@@ -6,104 +6,118 @@
 <style>
 :root{--bg:#0b0f0e;--card:#141b19;--line:#243029;--text:#e6edea;--mute:#8fa39b;--acc:#6fcf78}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:radial-gradient(120% 60% at 0% 0%,#10281c 0%,var(--bg) 55%) no-repeat,var(--bg);color:var(--text);font:16px/1.4 system-ui,sans-serif;padding:46px 16px 48px}
-header{display:flex;align-items:center;gap:14px;padding-right:56px;margin-bottom:20px}
-header img{width:52px;height:52px;border-radius:15px;box-shadow:0 4px 18px #6fcf7833}
+body{margin:0;background:radial-gradient(120% 50% at 0% 0%,#10281c 0%,var(--bg) 55%) no-repeat,var(--bg);color:var(--text);font:16px/1.4 system-ui,sans-serif;padding:46px 16px 48px;min-height:100vh}
+header{display:flex;align-items:center;gap:14px;padding-right:56px;margin-bottom:16px}
+header img{width:50px;height:50px;border-radius:15px}
 .hi{color:var(--acc);font-size:13px;font-weight:600}
 h1{font-size:24px;margin:1px 0 0;letter-spacing:-.01em}
-.search{position:relative;margin-bottom:10px}
-.search svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:20px;height:20px;stroke:var(--mute);fill:none;stroke-width:2;stroke-linecap:round}
-input{width:100%;background:#111816;border:1px solid var(--line);border-radius:18px;color:var(--text);font-size:15.5px;padding:15px 18px 15px 46px;outline:none}
+input{width:100%;background:#111816;border:1px solid var(--line);border-radius:18px;color:var(--text);font-size:15.5px;padding:15px 18px;outline:none}
 input:focus{border-color:var(--acc);box-shadow:0 0 0 3px #6fcf7822}
-form.addr{display:flex;gap:8px}
-form.addr input{padding-left:18px}
-form.addr button{background:var(--acc);color:#0b0f0e;border:0;border-radius:16px;font-weight:700;font-size:15px;padding:0 20px}
-.hero{display:flex;align-items:center;gap:14px;margin:18px 0 6px;padding:18px;border-radius:24px;text-decoration:none;color:var(--text);background:linear-gradient(135deg,#1d4a2c 0%,#12301f 55%,#0f2219 100%);border:1px solid #2f6a40;box-shadow:0 10px 30px #00000066}
+a{color:inherit;text-decoration:none}
+.hero{display:flex;align-items:center;gap:14px;margin:14px 0 0;padding:18px;border-radius:26px;background:linear-gradient(135deg,#2c6e3f 0%,#173d25 60%,#102a1b 100%);box-shadow:0 10px 30px #00000066}
 .hero:active{transform:scale(.99)}
-.hero .lg{width:56px;height:56px;border-radius:17px;background:#0b0f0e;display:grid;place-items:center;flex:none;overflow:hidden}
-.hero .lg img{width:40px;height:40px;object-fit:contain}
-.hero b{font-size:18px;display:block}
-.hero span{color:#b7d6bf;font-size:13px}
-.hero .go{margin-left:auto;width:36px;height:36px;border-radius:50%;background:var(--acc);display:grid;place-items:center;flex:none}
-.hero .go svg{width:18px;height:18px;stroke:#0b0f0e;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:26px 4px 10px;display:flex;align-items:center;gap:8px}
-h2:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--c,var(--acc))}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-a.card{display:flex;align-items:center;gap:11px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;text-decoration:none;color:inherit;min-height:66px}
-a.card:active{background:#1d2824;border-color:var(--acc)}
-.tile{width:42px;height:42px;border-radius:13px;flex:none;display:grid;place-items:center;font-weight:800;font-size:14px;color:#0b0f0e;overflow:hidden;position:relative}
-.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:6px}
-.name{font-weight:650;font-size:14px;line-height:1.2}
-.desc{color:var(--mute);font-size:11.5px;margin-top:2px;line-height:1.25}
-.txt{min-width:0}
-.none{display:none;color:var(--mute);text-align:center;margin-top:30px}
+.hero .lg{width:54px;height:54px;border-radius:50%;background:#0b0f0e;display:grid;place-items:center;flex:none}
+.hero .lg img{width:36px;height:36px}
+.hero b{font-size:20px;display:block}
+.hero span{color:#c5e4cc;font-size:13px}
+.go{margin-left:auto;width:38px;height:38px;border-radius:50%;background:var(--acc);color:#0b0f0e;display:grid;place-items:center;flex:none;font-weight:900;font-size:18px}
+.cont{display:none;align-items:center;gap:12px;margin-top:12px;padding:12px 14px;border-radius:20px;background:#17382340;border:1px solid #2f6a40}
+.cont small{color:#9fc5a8;font-size:11.5px;display:block}
+.cont b{font-size:14.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cont .tx{min-width:0}
+.cont .op{margin-left:auto;color:var(--acc);font-weight:700;font-size:14px;flex:none}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.tile{height:118px;border-radius:24px;padding:14px;position:relative;color:#0b0f0e;font-weight:800;font-size:17px;display:flex;flex-direction:column;justify-content:flex-end}
+.tile:active{transform:scale(.98)}
+.tile small{font-weight:600;font-size:12px;opacity:.72}
+.tile .e{position:absolute;top:12px;left:14px;font-size:28px}
+.top{display:flex;align-items:center;gap:6px;margin:0 0 12px -8px}
+.top h1{font-size:22px}
+.back{width:44px;height:44px;border:0;background:none;color:var(--text);font-size:26px;border-radius:50%}
+.row{display:flex;align-items:center;gap:13px;padding:11px 12px;border-radius:18px;background:var(--card);border:1px solid var(--line);margin-bottom:9px}
+.row:active{background:#1d2824;border-color:var(--acc)}
+.tl{width:44px;height:44px;border-radius:14px;flex:none;display:grid;place-items:center;font-weight:800;font-size:14px;color:#0b0f0e;overflow:hidden;position:relative}
+.tl img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:7px}
+.nm{font-weight:650;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ds{color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx2{min-width:0;flex:1}
+.empty{color:var(--mute);text-align:center;margin-top:50px}
 </style></head><body>
-<header><img src="logo.png" alt=""><div><div class="hi" id="hi"></div><h1>PSC Thulasi</h1></div></header>
-
-<div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search sites" autocomplete="off"></div>
-<form class="addr" id="go"><input id="addr" type="url" inputmode="url" placeholder="Open any address" autocomplete="off"><button>Go</button></form>
-
-<a class="hero" href="https://thulasi.psc.kerala.gov.in/thulasi/" data-s="thulasi login apply profile kerala psc">
-  <div class="lg"><img src="logo.png" alt=""></div>
-  <div><b>Thulasi</b><span>Login, profile and apply</span></div>
-  <div class="go"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
-</a>
-
-<div id="list"></div>
-<div class="none" id="none">No site matches</div>
-
+<div id="app"></div>
 <script>
-var h=new Date().getHours();
-document.getElementById('hi').textContent=h<5?'Good night':h<12?'Good morning':h<17?'Good afternoon':'Good evening';
-const G=[
- ["Kerala PSC","#6fcf78",[
-  ["Kerala PSC Home","https://www.keralapsc.gov.in/","Official website"],
-  ["PSC Notifications","https://www.keralapsc.gov.in/notifications","New vacancies"],
-  ["PSC Latest Updates","https://www.keralapsc.gov.in/latest","Lists, results, news"]]],
- ["Central jobs","#7fb8ff",[
-  ["SSC Home","https://ssc.gov.in/","Staff Selection"],
-  ["UPSC Home","https://upsc.gov.in/","Civil services and more"],
-  ["UPSC Exam Calendar","https://upsc.gov.in/examination-calendar/","Yearly schedule"],
-  ["Railway RRB Apply","https://www.rrbapply.gov.in/","Railway recruitment"],
-  ["NTA","https://nta.ac.in/","National Testing Agency"]]],
- ["Banking","#ffc857",[
-  ["IBPS","https://www.ibps.in/","Bank exams"],
-  ["SBI Careers","https://sbi.co.in/web/careers","State Bank jobs"],
-  ["RBI Opportunities","https://opportunities.rbi.org.in/","Reserve Bank jobs"]]],
- ["Job portals","#ff9bd2",[
-  ["Employment News","https://employmentnews.gov.in/","Weekly job news"],
-  ["National Career Service","https://www.ncs.gov.in/","Government job portal"]]]
+var CATS=[
+ {id:'psc',t:'Kerala PSC',c:'#6fcf78',e:'🌿',items:[
+  ['Thulasi Login / Apply','https://thulasi.psc.kerala.gov.in/thulasi/','Profile, apply, status'],
+  ['Kerala PSC Home','https://www.keralapsc.gov.in/','Official website'],
+  ['PSC Notifications','https://www.keralapsc.gov.in/notifications','New vacancies'],
+  ['PSC Latest Updates','https://www.keralapsc.gov.in/latest','Lists, results, news']]},
+ {id:'central',t:'Central jobs',c:'#7fb8ff',e:'🏛️',items:[
+  ['SSC Home','https://ssc.gov.in/','Staff Selection Commission'],
+  ['UPSC Home','https://upsc.gov.in/','Civil services and more'],
+  ['UPSC Exam Calendar','https://upsc.gov.in/examination-calendar/','Yearly schedule'],
+  ['Railway RRB Apply','https://www.rrbapply.gov.in/','Railway recruitment'],
+  ['NTA','https://nta.ac.in/','National Testing Agency']]},
+ {id:'bank',t:'Banking',c:'#ffc857',e:'🏦',items:[
+  ['IBPS','https://www.ibps.in/','Bank exams'],
+  ['SBI Careers','https://sbi.co.in/web/careers','State Bank jobs'],
+  ['RBI Opportunities','https://opportunities.rbi.org.in/','Reserve Bank jobs']]},
+ {id:'portal',t:'Job portals',c:'#ff9bd2',e:'💼',items:[
+  ['Employment News','https://employmentnews.gov.in/','Weekly job news'],
+  ['National Career Service','https://www.ncs.gov.in/','Government job portal']]}
 ];
-try{const r=JSON.parse(PscApp.getRecent());if(r.length)G.unshift(["Recent","#c7a6ff",r.map(x=>[x.t||x.u,x.u,x.u.replace(/^https?:\/\//,'').replace(/\/$/,'')])]);}catch(e){}
-try{const b=JSON.parse(PscApp.getBookmarks());if(b.length)G.unshift(["Bookmarks","#ffd6a5",b.map(x=>[x.t||x.u,x.u,x.u.replace(/^https?:\/\//,'')])]);}catch(e){}
-function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-const list=document.getElementById('list');
-G.forEach(([title,color,items])=>{
-  const s=document.createElement('section');
-  s.innerHTML='<h2 style="--c:'+color+'">'+title+'</h2><div class="grid"></div>';
-  const grid=s.querySelector('.grid');
-  items.forEach(([n,u,d])=>{
-    const a=document.createElement('a');a.className='card';a.href=u;
-    a.dataset.s=(n+' '+d+' '+title).toLowerCase();
-    let host='';try{host=new URL(u).hostname}catch(e){}
-    const ini=esc(n.replace(/[^A-Za-z0-9 ]/g,'').split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'*');
-    a.innerHTML='<div class="tile" style="background:'+color+'">'+ini+'<img alt="" src="https://www.google.com/s2/favicons?domain='+encodeURIComponent(host)+'&sz=128" onerror="this.remove()" onload="if(this.naturalWidth<24)this.remove()"></div><div class="txt"><div class="name">'+esc(n)+'</div><div class="desc">'+esc(d)+'</div></div>';
-    grid.appendChild(a);
-  });
-  list.appendChild(s);
-});
-document.getElementById('q').addEventListener('input',e=>{
-  const t=e.target.value.trim().toLowerCase();let any=false;
-  document.querySelectorAll('section').forEach(sec=>{
-    let vis=false;
-    sec.querySelectorAll('a.card').forEach(c=>{const m=!t||c.dataset.s.includes(t);c.style.display=m?'':'none';if(m)vis=true});
-    sec.style.display=vis?'':'none';if(vis)any=true;
-  });
-  const hero=document.querySelector('.hero'),hm=!t||hero.dataset.s.includes(t);hero.style.display=hm?'':'none';
-  document.getElementById('none').style.display=(any||hm)?'none':'block';
-});
-document.getElementById('go').addEventListener('submit',e=>{
-  e.preventDefault();let u=document.getElementById('addr').value.trim();
-  if(!u)return;if(!/^[a-z]+:\/\//i.test(u))u='https://'+u;location.href=u;
-});
+function jp(f){try{return JSON.parse(PscApp[f]())}catch(e){return[]}}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function short(u){return u.replace(/^https?:\/\//,'').replace(/\/$/,'')}
+function rowHtml(n,u,d,c){
+  var host='';try{host=new URL(u).hostname}catch(e){}
+  var ini=esc(n.replace(/[^A-Za-z0-9 ]/g,'').split(' ').filter(Boolean).slice(0,2).map(function(w){return w[0]}).join('').toUpperCase()||'*');
+  return '<a class="row" href="'+esc(u)+'"><div class="tl" style="background:'+c+'">'+ini+'<img alt="" src="https://www.google.com/s2/favicons?domain='+encodeURIComponent(host)+'&sz=128" onerror="this.remove()" onload="if(this.naturalWidth<24)this.remove()"></div><div class="tx2"><div class="nm">'+esc(n)+'</div><div class="ds">'+esc(d)+'</div></div></a>';
+}
+function listView(title,items,c,empty){
+  return '<div class="top"><button class="back" onclick="history.back()">‹</button><h1>'+esc(title)+'</h1></div>'+
+   (items.length?items.map(function(i){return rowHtml(i[0],i[1],i[2],c)}).join(''):'<div class="empty">'+empty+'</div>');
+}
+function render(){
+  var h=location.hash.replace('#',''),app=document.getElementById('app');
+  window.scrollTo(0,0);
+  if(h.indexOf('c=')===0){
+    var id=h.slice(2);
+    if(id==='recent'){app.innerHTML=listView('Recent',jp('getRecent').map(function(x){return[x.t||x.u,x.u,short(x.u)]}),'#c7a6ff','No sites opened yet');return}
+    if(id==='saved'){app.innerHTML=listView('Saved',jp('getBookmarks').map(function(x){return[x.t||x.u,x.u,short(x.u)]}),'#ffd6a5','No bookmarks yet. Tap the star on a site.');return}
+    for(var i=0;i<CATS.length;i++)if(CATS[i].id===id){app.innerHTML=listView(CATS[i].t,CATS[i].items,CATS[i].c);return}
+  }
+  var hr=new Date().getHours(),g=hr<5?'Good night':hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
+  var rec=jp('getRecent'),bm=jp('getBookmarks');
+  var t='<header><img src="logo.png" alt=""><div><div class="hi">'+g+'</div><h1>PSC Thulasi</h1></div></header>'
+   +'<input id="q" type="search" placeholder="Search sites or type an address" autocomplete="off" enterkeyhint="go">'
+   +'<div id="res"></div><div id="main">'
+   +'<a class="hero" href="https://thulasi.psc.kerala.gov.in/thulasi/"><div class="lg"><img src="logo.png" alt=""></div><div><b>Thulasi</b><span>Login and apply</span></div><div class="go">›</div></a>';
+  if(rec.length)t+='<a class="cont" style="display:flex" href="'+esc(rec[0].u)+'"><div class="tx"><small>Continue where you left off</small><b>'+esc(rec[0].t||rec[0].u)+'</b></div><div class="op">Open ›</div></a>';
+  t+='<div class="tiles">';
+  CATS.forEach(function(c){t+='<a class="tile" style="background:'+c.c+'" href="#c='+c.id+'"><span class="e">'+c.e+'</span>'+c.t+'<small>'+c.items.length+' sites</small></a>'});
+  t+='<a class="tile" style="background:#c7a6ff" href="#c=recent"><span class="e">🕘</span>Recent<small>'+rec.length+' sites</small></a>'
+   +'<a class="tile" style="background:#ffd6a5" href="#c=saved"><span class="e">★</span>Saved<small>'+bm.length+' bookmarks</small></a></div></div>';
+  app.innerHTML=t;
+  var q=document.getElementById('q');
+  function all(){var a=[];CATS.forEach(function(c){c.items.forEach(function(i){a.push([i[0],i[1],i[2],c.c])})});
+    bm.forEach(function(x){a.push([x.t||x.u,x.u,short(x.u),'#ffd6a5'])});return a}
+  function go(){
+    var s=q.value.trim().toLowerCase(),res=document.getElementById('res'),main=document.getElementById('main');
+    if(!s){res.innerHTML='';main.style.display='';return}
+    main.style.display='none';
+    var hits=all().filter(function(i){return (i[0]+' '+i[2]).toLowerCase().indexOf(s)>=0});
+    var out='<div style="margin-top:14px">';
+    if(/^[^\s]+\.[^\s]{2,}$/.test(q.value.trim())||/^https?:\/\//i.test(q.value.trim())){
+      var u=q.value.trim();if(!/^[a-z]+:\/\//i.test(u))u='https://'+u;
+      out+=rowHtml('Open '+q.value.trim(),u,'Go to this address','#e6edea');
+    }
+    out+=hits.map(function(i){return rowHtml(i[0],i[1],i[2],i[3])}).join('');
+    if(!hits.length&&out.indexOf('Open ')<0)out+='<div class="empty">No site matches</div>';
+    res.innerHTML=out+'</div>';
+  }
+  q.addEventListener('input',go);
+  q.addEventListener('keydown',function(e){if(e.key==='Enter'){var f=document.querySelector('#res a');if(f)location.href=f.href}});
+}
+window.addEventListener('hashchange',render);
+render();
 </script></body></html>
