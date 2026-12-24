@@ -103,9 +103,9 @@ function listView(title,items,c,empty,list){
      return list?'<div class="rw">'+row+'<button class="x" aria-label="Delete" onclick="PscApp.removeItem(\''+list+'\','+k+');render()">✕</button></div>':row;
    }).join(''):'<div class="empty">'+empty+'</div>');
 }
-var JOBS=[],JF='All';
+var JOBS=[],JF='All',JLOAD=false;
 var JKEY={All:'',Kerala:'kerala',Central:'central|union|upsc|ssc|ibps|iit|nta|isro|drdo|icar|asrb|aiims',Railway:'railway|rrb|rrc|metro',Defence:'army|navy|air force|defence|crpf|bsf|cisf|itbp|police|agniveer',
- '10th':'10th|sslc|matric','ITI':'iti|trade','Diploma':'diploma','Graduate':'graduate|degree|officer|assistant|clerk|engineer'};
+ '10th':'10th|sslc|matric','+2':'\\+2|plus ?two|12th|higher secondary|hsc|intermediate','ITI':'iti|trade','Diploma':'diploma','Graduate':'graduate|degree|officer|assistant|clerk|engineer'};
 var JSHOW=10,JCOL=['#8ad98f','#7fb8ff','#ffc857','#ff9bd2','#c7a6ff','#7fe0c3','#ffb58a'];
 function jobHtml(j,i){
   var t=j.t,m=t.match(/^(.*?)\s*[-–:]?\s*(?:Recruitment|Notification|Vacanc|Jobs?\b)/i);
@@ -125,24 +125,25 @@ function jobsList(reset){
   var re=JKEY[JF]?new RegExp(JKEY[JF],'i'):null;
   var a=JOBS.filter(function(j){return !re||re.test(j.t)});
   var el=document.getElementById('jl');
-  if(!a.length){el.innerHTML='<div class="empty">'+(JOBS.length?'No posts match this filter':'Loading...')+'</div>';return}
+  if(!a.length){el.innerHTML=JOBS.length?'<div class="empty">No posts match this filter</div>':(JLOAD?'<div class="empty">Loading jobs...</div>':'');return}
   el.innerHTML=a.slice(0,JSHOW).map(jobHtml).join('')+(a.length>JSHOW?'<button class="more" onclick="JSHOW+=10;jobsList()">Show more ('+(a.length-JSHOW)+' left)</button>':'');
 }
 window.onJobs=function(arr,err){
   var st=document.getElementById('js');if(!st)return;
+  JLOAD=false;
   if(arr){JOBS=arr;st.textContent='';jobsList();}
   else{st.innerHTML='Could not load jobs ('+esc(err||'')+'). <a href="https://geosialeduland.in/category/latest-jobs/" style="color:#6fcf78">Open the site</a>';}
 };
 function jobsView(app){
-  var cache=jp('getJobsCache');if(cache.length)JOBS=cache;
+  var cache=jp('getJobsCache');if(cache.length)JOBS=cache;JLOAD=true;
   app.innerHTML='<div class="top"><button class="back" onclick="history.back()">‹</button><h1>Latest jobs</h1></div><div class="chips" id="jc">'+
    Object.keys(JKEY).map(function(k){return '<div class="chip'+(k===JF?' on':'')+'" data-k="'+k+'">'+k+'</div>'}).join('')+
-   '</div><div class="ds" id="js" style="margin:0 4px 10px">Updating...</div><div id="jl"></div>';
+   '</div><div class="ds" id="js" style="margin:0 4px 10px">'+(cache.length?'Updating...':'')+'</div><div id="jl"></div>';
   document.getElementById('jc').onclick=function(e){var k=e.target.dataset&&e.target.dataset.k;if(!k)return;JF=k;JSHOW=10;
     [].forEach.call(document.querySelectorAll('.chip'),function(c){c.classList.toggle('on',c.dataset.k===k)});jobsList(true);};
   jobsList();
   try{PscApp.fetchJobs()}catch(e){window.onJobs(null,'app bridge')}
-  setTimeout(function(){var st=document.getElementById('js');if(st&&st.textContent==='Updating...')window.onJobs(JOBS.length?JOBS:null,'timed out')},30000);
+  setTimeout(function(){if(JLOAD&&document.getElementById('js'))window.onJobs(JOBS.length?JOBS:null,'timed out')},30000);
 }
 function render(){
   var h=location.hash.replace('#',''),app=document.getElementById('app');

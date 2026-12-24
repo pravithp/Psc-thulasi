@@ -52,6 +52,7 @@ public class MainActivity extends Activity {
     private ImageView gear;
     private volatile boolean onHome = true;
     private volatile String curUrl;
+    private volatile boolean adsOn = true;
     private Boolean chromeHome;
     private boolean pulling;
     private FrameLayout bubble;
@@ -217,6 +218,7 @@ public class MainActivity extends Activity {
         prefs = getSharedPreferences("psc", MODE_PRIVATE);
         store = new SecureStore(this);
         pointerOn = prefs.getBoolean("pointer_v2", false); // pointer is OFF by default
+        adsOn = prefs.getBoolean("block_ads", true);
 
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(BG);
@@ -353,6 +355,16 @@ public class MainActivity extends Activity {
             }
 
             @Override
+            public android.webkit.WebResourceResponse shouldInterceptRequest(WebView v,
+                                                                              android.webkit.WebResourceRequest r) {
+                if (adsOn && isAdHost(r.getUrl().getHost())) {
+                    return new android.webkit.WebResourceResponse("text/plain", "UTF-8",
+                        new java.io.ByteArrayInputStream(new byte[0]));
+                }
+                return null;
+            }
+
+            @Override
             public void doUpdateVisitedHistory(WebView v, String url, boolean isReload) {
                 updateChrome(url);
                 updateStar();
@@ -391,6 +403,7 @@ public class MainActivity extends Activity {
                 swipe.setRefreshing(false);
                 saveCookies(url);
                 recordRecent(url, v.getTitle());
+                if (adsOn) v.evaluateJavascript(ADS_JS, null);
                 v.evaluateJavascript(HOOK_JS, null);
             }
         });
@@ -625,6 +638,7 @@ public class MainActivity extends Activity {
                 o.put("host", onHome || hostOf(u) == null ? "" : hostOf(u));
                 o.put("ps", prefs.getInt("pointer_size", 1));
                 o.put("zoom", prefs.getBoolean("remember_zoom", true));
+                o.put("ads", adsOn);
                 o.put("pw", store.getJson("creds").length());
                 o.put("bm", bookmarks().length());
                 o.put("ver", "1." + currentBuild());
@@ -679,6 +693,12 @@ public class MainActivity extends Activity {
         @android.webkit.JavascriptInterface
         public void setZoom(boolean on) {
             prefs.edit().putBoolean("remember_zoom", on).apply();
+        }
+
+        @android.webkit.JavascriptInterface
+        public void setAds(boolean on) {
+            adsOn = on;
+            prefs.edit().putBoolean("block_ads", on).apply();
         }
 
         @android.webkit.JavascriptInterface
@@ -875,6 +895,30 @@ public class MainActivity extends Activity {
             .setDataAndType(uri, "application/vnd.android.package-archive")
             .addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION));
     }
+
+    // ---------- ad blocker ----------
+    private static final String[] AD_HOSTS = {
+        "doubleclick.net", "googlesyndication.com", "googleadservices.com", "adservice.google.com",
+        "googletagservices.com", "2mdn.net", "adsystem.com", "amazon-adsystem.com", "taboola.com",
+        "outbrain.com", "adnxs.com", "criteo.com", "criteo.net", "popads.net", "propellerads.com",
+        "adsterra.com", "exoclick.com", "mgid.com", "revcontent.com", "pubmatic.com",
+        "rubiconproject.com", "openx.net", "moatads.com", "adsafeprotected.com", "smartadserver.com",
+        "adform.net", "media.net", "onesignal.com", "popcash.net", "hilltopads.net"};
+
+    private static boolean isAdHost(String host) {
+        if (host == null) return false;
+        for (String d : AD_HOSTS) if (host.equals(d) || host.endsWith("." + d)) return true;
+        return false;
+    }
+
+    /** Hides leftover ad boxes. Skipped on government sites so nothing real is hidden. */
+    private static final String ADS_JS =
+        "(function(){var h=location.hostname;if(/\\.(gov|nic)\\.in$/.test(h)||location.protocol==='file:')return;"
+        + "if(document.getElementById('__pscads'))return;var s=document.createElement('style');s.id='__pscads';"
+        + "s.textContent='ins.adsbygoogle,.adsbygoogle,iframe[src*=doubleclick],iframe[src*=googlesyndication],"
+        + "iframe[src*=adservice],iframe[id^=google_ads],div[id^=google_ads],[id^=div-gpt-ad],[class*=adsbygoogle],"
+        + "[aria-label=Advertisement],.advertisement,.ad-container,.ad-slot,.ad-banner,.sticky-ad,[id^=taboola],"
+        + "[class*=taboola],[id^=outbrain]{display:none!important}';(document.head||document.documentElement).appendChild(s);})();";
 
     // ---------- saved passwords ----------
     private static final String HOOK_JS =
