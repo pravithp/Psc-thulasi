@@ -900,6 +900,34 @@ public class MainActivity extends Activity {
         }
 
         @android.webkit.JavascriptInterface
+        public String getJobsCache() {
+            String u = web.getUrl();
+            if (u == null || !u.startsWith("file:")) return "[]";
+            return prefs.getString("jobs_cache", "[]");
+        }
+
+        @android.webkit.JavascriptInterface
+        public void fetchJobs() {
+            String u0 = web.getUrl();
+            if (u0 == null || !u0.startsWith("file:")) return;
+            new Thread(() -> {
+                String js;
+                try {
+                    org.json.JSONArray arr = Jobs.fetch();
+                    prefs.edit().putString("jobs_cache", arr.toString()).apply();
+                    js = "window.onJobs(" + arr.toString() + ",'')";
+                } catch (Exception e) {
+                    js = "window.onJobs(null," + org.json.JSONObject.quote(String.valueOf(e.getMessage())) + ")";
+                }
+                final String run = js;
+                runOnUiThread(() -> {
+                    String u = web.getUrl();
+                    if (u != null && u.startsWith("file:")) web.evaluateJavascript(run, null);
+                });
+            }).start();
+        }
+
+        @android.webkit.JavascriptInterface
         public String getRecent() {
             String u = web.getUrl();
             if (u == null || !u.startsWith("file:")) return "[]";

@@ -41,6 +41,12 @@ a{color:inherit;text-decoration:none}
 .nm{font-weight:650;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ds{color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tx2{min-width:0;flex:1}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 12px;padding:0 16px 4px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:8px 15px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:13px;color:#a9b8b2}
+.chip.on{background:var(--acc);color:#0b0f0e;font-weight:700;border-color:var(--acc)}
+.wide{grid-column:span 2;height:84px!important;flex-direction:row!important;align-items:center;justify-content:flex-start!important;gap:14px}
+.wide .e{position:static!important}
 .empty{color:var(--mute);text-align:center;margin-top:50px}
 </style></head><body>
 <div id="app"></div>
@@ -77,11 +83,35 @@ function listView(title,items,c,empty){
   return '<div class="top"><button class="back" onclick="history.back()">‹</button><h1>'+esc(title)+'</h1></div>'+
    (items.length?items.map(function(i){return rowHtml(i[0],i[1],i[2],c)}).join(''):'<div class="empty">'+empty+'</div>');
 }
+var JOBS=[],JF='All';
+var JKEY={All:'',Kerala:'kerala',Central:'central|union|upsc|ssc|ibps|iit|nta|isro|drdo|icar|asrb|aiims',Railway:'railway|rrb|rrc|metro',Defence:'army|navy|air force|defence|crpf|bsf|cisf|itbp|police|agniveer',
+ '10th':'10th|sslc|matric','ITI':'iti|trade','Diploma':'diploma','Graduate':'graduate|degree|officer|assistant|clerk|engineer'};
+function jobsList(){
+  var re=JKEY[JF]?new RegExp(JKEY[JF],'i'):null;
+  var a=JOBS.filter(function(j){return !re||re.test(j.t)});
+  document.getElementById('jl').innerHTML=a.length?a.map(function(j){return rowHtml(j.t,j.u,j.d?('Posted '+j.d):short(j.u),'#7fe0c3')}).join(''):'<div class="empty">'+(JOBS.length?'No posts match this filter':'Loading...')+'</div>';
+}
+window.onJobs=function(arr,err){
+  var st=document.getElementById('js');if(!st)return;
+  if(arr){JOBS=arr;st.textContent='';jobsList();}
+  else{st.innerHTML='Could not load jobs ('+esc(err||'')+'). <a href="https://geosialeduland.in/category/latest-jobs/" style="color:#6fcf78">Open the site</a>';}
+};
+function jobsView(app){
+  var cache=jp('getJobsCache');if(cache.length)JOBS=cache;
+  app.innerHTML='<div class="top"><button class="back" onclick="history.back()">‹</button><h1>Latest jobs</h1></div><div class="chips" id="jc">'+
+   Object.keys(JKEY).map(function(k){return '<div class="chip'+(k===JF?' on':'')+'" data-k="'+k+'">'+k+'</div>'}).join('')+
+   '</div><div class="ds" id="js" style="margin:0 4px 10px">Updating...</div><div id="jl"></div>';
+  document.getElementById('jc').onclick=function(e){var k=e.target.dataset&&e.target.dataset.k;if(!k)return;JF=k;
+    [].forEach.call(document.querySelectorAll('.chip'),function(c){c.classList.toggle('on',c.dataset.k===k)});jobsList();};
+  jobsList();
+  try{PscApp.fetchJobs()}catch(e){}
+}
 function render(){
   var h=location.hash.replace('#',''),app=document.getElementById('app');
   window.scrollTo(0,0);
   if(h.indexOf('c=')===0){
     var id=h.slice(2);
+    if(id==='jobs'){jobsView(app);return}
     if(id==='recent'){app.innerHTML=listView('Recent',jp('getRecent').map(function(x){return[x.t||x.u,x.u,short(x.u)]}),'#c7a6ff','No sites opened yet');return}
     if(id==='saved'){app.innerHTML=listView('Saved',jp('getBookmarks').map(function(x){return[x.t||x.u,x.u,short(x.u)]}),'#ffd6a5','No bookmarks yet. Tap the star on a site.');return}
     for(var i=0;i<CATS.length;i++)if(CATS[i].id===id){app.innerHTML=listView(CATS[i].t,CATS[i].items,CATS[i].c);return}
@@ -93,7 +123,7 @@ function render(){
    +'<div id="res"></div><div id="main">'
    +'<a class="hero" href="https://thulasi.psc.kerala.gov.in/thulasi/"><div class="lg"><img src="logo.png" alt=""></div><div><b>Thulasi</b><span>Login and apply</span></div><div class="go">›</div></a>';
   if(rec.length)t+='<a class="cont" style="display:flex" href="'+esc(rec[0].u)+'"><div class="tx"><small>Continue where you left off</small><b>'+esc(rec[0].t||rec[0].u)+'</b></div><div class="op">Open ›</div></a>';
-  t+='<div class="tiles">';
+  t+='<div class="tiles"><a class="tile wide" style="background:#7fe0c3" href="#c=jobs"><span class="e">🔔</span><div>Latest jobs<br><small>New vacancies, filter by Kerala, 10th, ITI</small></div></a>';
   CATS.forEach(function(c){t+='<a class="tile" style="background:'+c.c+'" href="#c='+c.id+'"><span class="e">'+c.e+'</span>'+c.t+'<small>'+c.items.length+' sites</small></a>'});
   t+='<a class="tile" style="background:#c7a6ff" href="#c=recent"><span class="e">🕘</span>Recent<small>'+rec.length+' sites</small></a>'
    +'<a class="tile" style="background:#ffd6a5" href="#c=saved"><span class="e">★</span>Saved<small>'+bm.length+' bookmarks</small></a></div></div>';
