@@ -4,37 +4,37 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Home</title>
 <style>
-:root{--bg:#0b0f0e;--card:#141b19;--line:#243029;--text:#e6edea;--mute:#8fa39b;--acc:#6fcf78}
+:root{--bg:#101411;--card:#1c211d;--line:#2d332e;--text:#e0e4de;--mute:#a7b0a5;--acc:#8ad98f}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:radial-gradient(120% 50% at 0% 0%,#10281c 0%,var(--bg) 55%) no-repeat,var(--bg);color:var(--text);font:16px/1.4 system-ui,sans-serif;padding:46px 16px 48px;min-height:100vh}
 header{display:flex;align-items:center;gap:14px;padding-right:56px;margin-bottom:16px}
 header img{width:50px;height:50px;border-radius:15px}
 .hi{color:var(--acc);font-size:13px;font-weight:600}
 h1{font-size:24px;margin:1px 0 0;letter-spacing:-.01em}
-input{width:100%;background:#111816;border:1px solid var(--line);border-radius:18px;color:var(--text);font-size:15.5px;padding:15px 18px;outline:none}
+input{width:100%;background:#1c211d;border:1px solid transparent;border-radius:28px;color:var(--text);font-size:15.5px;padding:16px 22px;outline:none}
 input:focus{border-color:var(--acc);box-shadow:0 0 0 3px #6fcf7822}
 a{color:inherit;text-decoration:none}
-.hero{display:flex;align-items:center;gap:14px;margin:14px 0 0;padding:18px;border-radius:26px;background:linear-gradient(135deg,#2c6e3f 0%,#173d25 60%,#102a1b 100%);box-shadow:0 10px 30px #00000066}
+.hero{display:flex;align-items:center;gap:14px;margin:14px 0 0;padding:18px;border-radius:26px;background:#145225;color:#c5f0c7}
 .hero:active{transform:scale(.99)}
 .hero .lg{width:54px;height:54px;border-radius:50%;background:#0b0f0e;display:grid;place-items:center;flex:none}
 .hero .lg img{width:36px;height:36px}
-.hero b{font-size:20px;display:block}
-.hero span{color:#c5e4cc;font-size:13px}
-.go{margin-left:auto;width:38px;height:38px;border-radius:50%;background:var(--acc);color:#0b0f0e;display:grid;place-items:center;flex:none;font-weight:900;font-size:18px}
-.cont{display:none;align-items:center;gap:12px;margin-top:12px;padding:12px 14px;border-radius:20px;background:#17382340;border:1px solid #2f6a40}
+.hero b{font-size:20px;display:block;color:#e2f7e3}
+.hero span{color:#a6f5aa;opacity:.85;font-size:13px}
+.go{margin-left:auto;width:38px;height:38px;border-radius:50%;background:var(--acc);color:#003918;display:grid;place-items:center;flex:none;font-weight:900;font-size:18px}
+.cont{display:none;align-items:center;gap:12px;margin-top:12px;padding:12px 14px;border-radius:20px;background:#1c211d;border:1px solid transparent}
 .cont small{color:#9fc5a8;font-size:11.5px;display:block}
 .cont b{font-size:14.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cont .tx{min-width:0}
 .cont .op{margin-left:auto;color:var(--acc);font-weight:700;font-size:14px;flex:none}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
-.tile{height:118px;border-radius:24px;padding:14px;position:relative;color:#0b0f0e;font-weight:800;font-size:17px;display:flex;flex-direction:column;justify-content:flex-end}
+.tile{height:118px;border-radius:28px;padding:16px;position:relative;font-weight:800;font-size:17px;display:flex;flex-direction:column;justify-content:flex-end}
 .tile:active{transform:scale(.98)}
 .tile small{font-weight:600;font-size:12px;opacity:.72}
 .tile .e{position:absolute;top:12px;left:14px;font-size:28px}
 .top{display:flex;align-items:center;gap:6px;margin:0 0 12px -8px}
 .top h1{font-size:22px}
 .back{width:44px;height:44px;border:0;background:none;color:var(--text);font-size:26px;border-radius:50%}
-.row{display:flex;align-items:center;gap:13px;padding:11px 12px;border-radius:18px;background:var(--card);border:1px solid var(--line);margin-bottom:9px}
+.row{display:flex;align-items:center;gap:13px;padding:11px 14px;border-radius:22px;background:var(--card);border:1px solid transparent;margin-bottom:9px}
 .row:active{background:#1d2824;border-color:var(--acc)}
 .tl{width:44px;height:44px;border-radius:14px;flex:none;display:grid;place-items:center;font-weight:800;font-size:14px;color:#0b0f0e;overflow:hidden;position:relative}
 .tl img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:7px}
@@ -43,8 +43,8 @@ a{color:inherit;text-decoration:none}
 .tx2{min-width:0;flex:1}
 .chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 12px;padding:0 16px 4px}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:none;padding:8px 15px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:13px;color:#a9b8b2}
-.chip.on{background:var(--acc);color:#0b0f0e;font-weight:700;border-color:var(--acc)}
+.chip{flex:none;padding:8px 16px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:13px;color:#a9b8b2}
+.chip.on{background:#3c4b3c;color:#d6e8d3;font-weight:600;border-color:#3c4b3c}
 .wide{grid-column:span 2;height:84px!important;flex-direction:row!important;align-items:center;justify-content:flex-start!important;gap:14px}
 .wide .e{position:static!important}
 .empty{color:var(--mute);text-align:center;margin-top:50px}
@@ -52,22 +52,22 @@ a{color:inherit;text-decoration:none}
 <div id="app"></div>
 <script>
 var CATS=[
- {id:'psc',t:'Kerala PSC',c:'#6fcf78',e:'🌿',items:[
+ {id:'psc',t:'Kerala PSC',c:'#6fcf78',bg:'#1b4d2b',fg:'#b6f2b9',e:'🌿',items:[
   ['Thulasi Login / Apply','https://thulasi.psc.kerala.gov.in/thulasi/','Profile, apply, status'],
   ['Kerala PSC Home','https://www.keralapsc.gov.in/','Official website'],
   ['PSC Notifications','https://www.keralapsc.gov.in/notifications','New vacancies'],
   ['PSC Latest Updates','https://www.keralapsc.gov.in/latest','Lists, results, news']]},
- {id:'central',t:'Central jobs',c:'#7fb8ff',e:'🏛️',items:[
+ {id:'central',t:'Central jobs',c:'#7fb8ff',bg:'#1c3d5e',fg:'#cbe3ff',e:'🏛️',items:[
   ['SSC Home','https://ssc.gov.in/','Staff Selection Commission'],
   ['UPSC Home','https://upsc.gov.in/','Civil services and more'],
   ['UPSC Exam Calendar','https://upsc.gov.in/examination-calendar/','Yearly schedule'],
   ['Railway RRB Apply','https://www.rrbapply.gov.in/','Railway recruitment'],
   ['NTA','https://nta.ac.in/','National Testing Agency']]},
- {id:'bank',t:'Banking',c:'#ffc857',e:'🏦',items:[
+ {id:'bank',t:'Banking',c:'#ffc857',bg:'#5a4300',fg:'#ffdea0',e:'🏦',items:[
   ['IBPS','https://www.ibps.in/','Bank exams'],
   ['SBI Careers','https://sbi.co.in/web/careers','State Bank jobs'],
   ['RBI Opportunities','https://opportunities.rbi.org.in/','Reserve Bank jobs']]},
- {id:'portal',t:'Job portals',c:'#ff9bd2',e:'💼',items:[
+ {id:'portal',t:'Job portals',c:'#ff9bd2',bg:'#5c2a45',fg:'#ffd8ec',e:'💼',items:[
   ['Employment News','https://employmentnews.gov.in/','Weekly job news'],
   ['National Career Service','https://www.ncs.gov.in/','Government job portal']]}
 ];
@@ -104,7 +104,8 @@ function jobsView(app){
   document.getElementById('jc').onclick=function(e){var k=e.target.dataset&&e.target.dataset.k;if(!k)return;JF=k;
     [].forEach.call(document.querySelectorAll('.chip'),function(c){c.classList.toggle('on',c.dataset.k===k)});jobsList();};
   jobsList();
-  try{PscApp.fetchJobs()}catch(e){}
+  try{PscApp.fetchJobs()}catch(e){window.onJobs(null,'app bridge')}
+  setTimeout(function(){var st=document.getElementById('js');if(st&&st.textContent==='Updating...')window.onJobs(JOBS.length?JOBS:null,'timed out')},30000);
 }
 function render(){
   var h=location.hash.replace('#',''),app=document.getElementById('app');
@@ -123,10 +124,10 @@ function render(){
    +'<div id="res"></div><div id="main">'
    +'<a class="hero" href="https://thulasi.psc.kerala.gov.in/thulasi/"><div class="lg"><img src="logo.png" alt=""></div><div><b>Thulasi</b><span>Login and apply</span></div><div class="go">›</div></a>';
   if(rec.length)t+='<a class="cont" style="display:flex" href="'+esc(rec[0].u)+'"><div class="tx"><small>Continue where you left off</small><b>'+esc(rec[0].t||rec[0].u)+'</b></div><div class="op">Open ›</div></a>';
-  t+='<div class="tiles"><a class="tile wide" style="background:#7fe0c3" href="#c=jobs"><span class="e">🔔</span><div>Latest jobs<br><small>New vacancies, filter by Kerala, 10th, ITI</small></div></a>';
-  CATS.forEach(function(c){t+='<a class="tile" style="background:'+c.c+'" href="#c='+c.id+'"><span class="e">'+c.e+'</span>'+c.t+'<small>'+c.items.length+' sites</small></a>'});
-  t+='<a class="tile" style="background:#c7a6ff" href="#c=recent"><span class="e">🕘</span>Recent<small>'+rec.length+' sites</small></a>'
-   +'<a class="tile" style="background:#ffd6a5" href="#c=saved"><span class="e">★</span>Saved<small>'+bm.length+' bookmarks</small></a></div></div>';
+  t+='<div class="tiles"><a class="tile wide" style="background:#00504a;color:#a0f2e6" href="#c=jobs"><span class="e">🔔</span><div>Latest jobs<br><small>New vacancies, filter by Kerala, 10th, ITI</small></div></a>';
+  CATS.forEach(function(c){t+='<a class="tile" style="background:'+c.bg+';color:'+c.fg+'" href="#c='+c.id+'"><span class="e">'+c.e+'</span>'+c.t+'<small>'+c.items.length+' sites</small></a>'});
+  t+='<a class="tile" style="background:#43375e;color:#e8ddff" href="#c=recent"><span class="e">🕘</span>Recent<small>'+rec.length+' sites</small></a>'
+   +'<a class="tile" style="background:#5b3a1e;color:#ffdcc2" href="#c=saved"><span class="e">★</span>Saved<small>'+bm.length+' bookmarks</small></a></div></div>';
   app.innerHTML=t;
   var q=document.getElementById('q');
   function all(){var a=[];CATS.forEach(function(c){c.items.forEach(function(i){a.push([i[0],i[1],i[2],c.c])})});

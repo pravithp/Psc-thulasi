@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Settings</title>
 <style>
-:root{--bg:#0b0f0e;--card:#141b19;--line:#26312d;--text:#e6edea;--mute:#8fa39b;--acc:#6fcf78;--red:#ff7a7a}
+:root{--bg:#101411;--card:#1c211d;--line:#2d332e;--text:#e0e4de;--mute:#a7b0a5;--acc:#8ad98f;--red:#ff7a7a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 system-ui,sans-serif}
 body{padding:40px 16px 40px;min-height:100vh}
@@ -14,19 +14,19 @@ body{padding:40px 16px 40px;min-height:100vh}
 .back:active{background:#1d2824}
 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:24px 6px 8px}
-.group{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.group{background:var(--card);border:1px solid transparent;border-radius:28px;overflow:hidden}
 .row{display:flex;align-items:center;gap:14px;padding:14px 16px;border:0;background:none;width:100%;color:inherit;font:inherit;text-align:left}
 .row+.row{border-top:1px solid var(--line)}
 button.row:active{background:#1d2824}
-.ico{width:38px;height:38px;border-radius:12px;background:#1d2824;color:var(--acc);display:grid;place-items:center;flex:none}
+.ico{width:40px;height:40px;border-radius:50%;background:#3c4b3c;color:#d6e8d3;display:grid;place-items:center;flex:none}
 .txt{flex:1;min-width:0}
 .t{font-weight:600;font-size:15.5px}
 .s{color:var(--mute);font-size:12.5px;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chev{color:var(--mute);width:20px;height:20px;flex:none}
 .off{opacity:.38;pointer-events:none}
-.seg{display:flex;background:#0e1413;border:1px solid var(--line);border-radius:999px;padding:3px;flex:none}
+.seg{display:flex;background:#101411;border:1px solid var(--line);border-radius:999px;padding:3px;flex:none}
 .seg button{border:0;background:none;color:var(--mute);font-weight:700;font-size:13px;padding:7px 13px;border-radius:999px}
-.seg button.on{background:var(--acc);color:#0b0f0e}
+.seg button.on{background:#3c4b3c;color:#d6e8d3}
 .sw{width:46px;height:28px;border-radius:999px;background:#2a3532;position:relative;flex:none;transition:background .2s}
 .sw:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#cfd8d4;transition:transform .2s}
 .sw.on{background:var(--acc)}
