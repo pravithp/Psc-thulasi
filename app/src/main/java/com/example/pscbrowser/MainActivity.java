@@ -901,6 +901,25 @@ public class MainActivity extends Activity {
         }
 
         @android.webkit.JavascriptInterface
+        public void removeItem(String list, int i) {
+            if (!onHome) return;
+            String key = "bookmarks".equals(list) ? "bookmarks" : "recent";
+            try {
+                org.json.JSONArray a = new org.json.JSONArray(prefs.getString(key, "[]"));
+                org.json.JSONArray out = new org.json.JSONArray();
+                for (int k = 0; k < a.length(); k++) if (k != i) out.put(a.get(k));
+                prefs.edit().putString(key, out.toString()).apply();
+            } catch (Exception ignored) {
+            }
+        }
+
+        @android.webkit.JavascriptInterface
+        public void clearList(String list) {
+            if (!onHome) return;
+            prefs.edit().putString("bookmarks".equals(list) ? "bookmarks" : "recent", "[]").apply();
+        }
+
+        @android.webkit.JavascriptInterface
         public String getJobsCache() {
             if (!onHome) return "[]";
             return prefs.getString("jobs_cache", "[]");
