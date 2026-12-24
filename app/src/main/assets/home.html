@@ -84,6 +84,15 @@ var CATS=[
   ['IBPS','https://www.ibps.in/','Bank exams'],
   ['SBI Careers','https://sbi.co.in/web/careers','State Bank jobs'],
   ['RBI Opportunities','https://opportunities.rbi.org.in/','Reserve Bank jobs']]},
+ {id:'mock',t:'Mock tests',c:'#9fa8ff',bg:'#2f3558',fg:'#dfe1ff',e:'📝',wide:true,sub:'Practice tests for PSC, SSC, banking',items:[
+  ['Prepp Kerala PSC tests','https://prepp.in/kerala-psc-exam/mock_test','Kerala PSC mock tests'],
+  ['Testbook Kerala PSC','https://testbook.com/kerala-psc-10th-level-exam/test-series','10th level and other series'],
+  ['PSC PDF Banks model exams','https://www.pscpdfbanks.in/p/kerala-psc-model-exams.html','Kerala PSC online model exams'],
+  ['Toppers Exam Kerala PSC','https://toppersexam.com/state-level-exams/kpsc-civil-police-officer-mock-test','Kerala PSC mock tests'],
+  ['Testmocks Kerala PSC','https://testmocks.com/exams/kpsc-kerala-psc','Kerala PSC practice'],
+  ['Adda247 mock tests','https://www.adda247.com/mock-tests','Banking, SSC and more'],
+  ['Oliveboard free tests','https://www.oliveboard.in/free-test-series/','Free test series'],
+  ['AglaSem mock tests','https://mocktest.aglasem.com/','Free practice tests']]},
  {id:'portal',t:'Job portals',c:'#ff9bd2',bg:'#5c2a45',fg:'#ffd8ec',e:'💼',items:[
   ['Employment News','https://employmentnews.gov.in/','Weekly job news'],
   ['National Career Service','https://www.ncs.gov.in/','Government job portal']]}
@@ -165,7 +174,8 @@ function render(){
    +'<a class="hero" href="https://thulasi.psc.kerala.gov.in/thulasi/"><div class="lg"><img src="logo.png" alt=""></div><div><b>Thulasi</b><span>Login and apply</span></div><div class="go">›</div></a>';
   if(rec.length)t+='<a class="cont" style="display:flex" href="'+esc(rec[0].u)+'"><div class="tx"><small>Continue where you left off</small><b>'+esc(rec[0].t||rec[0].u)+'</b></div><div class="op">Open ›</div></a>';
   t+='<div class="tiles"><a class="tile wide" style="background:#00504a;color:#a0f2e6" href="#c=jobs"><span class="e">🔔</span><div>Latest jobs<br><small>New vacancies, filter by Kerala, 10th, ITI</small></div></a>';
-  CATS.forEach(function(c){t+='<a class="tile" style="background:'+c.bg+';color:'+c.fg+'" href="#c='+c.id+'"><span class="e">'+c.e+'</span>'+c.t+'<small>'+c.items.length+' sites</small></a>'});
+  CATS.filter(function(c){return c.wide}).forEach(function(c){t+='<a class="tile wide" style="background:'+c.bg+';color:'+c.fg+'" href="#c='+c.id+'"><span class="e">'+c.e+'</span><div>'+c.t+'<br><small>'+c.sub+'</small></div></a>'});
+  CATS.filter(function(c){return !c.wide}).forEach(function(c){t+='<a class="tile" style="background:'+c.bg+';color:'+c.fg+'" href="#c='+c.id+'"><span class="e">'+c.e+'</span>'+c.t+'<small>'+c.items.length+' sites</small></a>'});
   t+='<a class="tile" style="background:#43375e;color:#e8ddff" href="#c=recent"><span class="e">🕘</span>Recent<small>'+rec.length+' sites</small></a>'
    +'<a class="tile" style="background:#5b3a1e;color:#ffdcc2" href="#c=saved"><span class="e">★</span>Saved<small>'+bm.length+' bookmarks</small></a></div></div>';
   app.innerHTML=t;

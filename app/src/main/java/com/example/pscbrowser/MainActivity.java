@@ -499,6 +499,13 @@ public class MainActivity extends Activity {
             prefs.edit().putBoolean("alerts_off", true).apply();
         }
         maybeCheckUpdateOnStart();
+        // Fetch the job list in the background so it is ready when Latest jobs is opened
+        new Thread(() -> {
+            try {
+                prefs.edit().putString("jobs_cache", Jobs.fetch().toString()).apply();
+            } catch (Exception ignored) {
+            }
+        }).start();
     }
 
     // ---------- file upload ----------
