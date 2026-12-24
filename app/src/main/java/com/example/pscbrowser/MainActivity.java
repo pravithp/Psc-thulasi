@@ -38,9 +38,9 @@ public class MainActivity extends Activity {
     private static final String START_URL = "file:///android_asset/home.html";
     private static final String DESKTOP_UA =
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
-    private static final int BG = Color.parseColor("#0B0F0E");
-    private static final int NAV_IDLE = Color.parseColor("#B4C0BB");
-    private static final int NAV_ACTIVE = Color.parseColor("#6FCF78");
+    private static final int BG = Color.parseColor("#101411");
+    private static final int NAV_IDLE = Color.parseColor("#C1C9BE");
+    private static final int NAV_ACTIVE = Color.parseColor("#8AD98F");
 
     private WebView web;
     private ProgressBar progress;
@@ -50,7 +50,8 @@ public class MainActivity extends Activity {
     private SwipeRefreshLayout swipe;
     private WebView settingsView;
     private ImageView gear;
-    private boolean onHome = true;
+    private volatile boolean onHome = true;
+    private volatile String curUrl;
     private Boolean chromeHome;
     private boolean pulling;
     private FrameLayout bubble;
@@ -108,18 +109,17 @@ public class MainActivity extends Activity {
     private void setNavActive(LinearLayout item, ImageView iv, TextView tv, boolean on) {
         GradientDrawable g = new GradientDrawable();
         g.setCornerRadius(dp(26));
-        g.setColor(on ? Color.parseColor("#2A5A30") : Color.TRANSPARENT);
-        if (on) g.setStroke(dp(1), Color.parseColor("#3F7F47"));
+        g.setColor(on ? Color.parseColor("#3C4B3C") : Color.TRANSPARENT);
         item.setBackground(g);
-        iv.setColorFilter(on ? NAV_ACTIVE : NAV_IDLE, PorterDuff.Mode.SRC_IN);
-        tv.setTextColor(on ? NAV_ACTIVE : NAV_IDLE);
+        iv.setColorFilter(on ? Color.parseColor("#D6E8D3") : NAV_IDLE, PorterDuff.Mode.SRC_IN);
+        tv.setTextColor(on ? Color.parseColor("#D6E8D3") : NAV_IDLE);
     }
 
     private GradientDrawable glass(int radiusDp) {
         GradientDrawable g = new GradientDrawable();
-        g.setColor(Color.parseColor("#EE1A2220"));
+        g.setColor(Color.parseColor("#F01C211D"));
         g.setCornerRadius(dp(radiusDp));
-        g.setStroke(dp(1), Color.parseColor("#3A4541"));
+        g.setStroke(dp(1), Color.parseColor("#2D332E"));
         return g;
     }
 
@@ -185,6 +185,7 @@ public class MainActivity extends Activity {
 
     /** Home shows only the settings icon. Sites show the floating bar and allow pull-to-refresh. */
     private void updateChrome(String url) {
+        curUrl = url;
         boolean home = url == null || url.startsWith("file:");
         if (chromeHome != null && chromeHome == home) return;
         chromeHome = home;
@@ -618,7 +619,7 @@ public class MainActivity extends Activity {
         @android.webkit.JavascriptInterface
         public String state() {
             try {
-                String u = web.getUrl();
+                String u = curUrl;
                 org.json.JSONObject o = new org.json.JSONObject();
                 o.put("home", onHome);
                 o.put("host", onHome || hostOf(u) == null ? "" : hostOf(u));
@@ -901,15 +902,13 @@ public class MainActivity extends Activity {
 
         @android.webkit.JavascriptInterface
         public String getJobsCache() {
-            String u = web.getUrl();
-            if (u == null || !u.startsWith("file:")) return "[]";
+            if (!onHome) return "[]";
             return prefs.getString("jobs_cache", "[]");
         }
 
         @android.webkit.JavascriptInterface
         public void fetchJobs() {
-            String u0 = web.getUrl();
-            if (u0 == null || !u0.startsWith("file:")) return;
+            if (!onHome) return;
             new Thread(() -> {
                 String js;
                 try {
@@ -921,23 +920,20 @@ public class MainActivity extends Activity {
                 }
                 final String run = js;
                 runOnUiThread(() -> {
-                    String u = web.getUrl();
-                    if (u != null && u.startsWith("file:")) web.evaluateJavascript(run, null);
+                    if (onHome) web.evaluateJavascript(run, null);
                 });
             }).start();
         }
 
         @android.webkit.JavascriptInterface
         public String getRecent() {
-            String u = web.getUrl();
-            if (u == null || !u.startsWith("file:")) return "[]";
+            if (!onHome) return "[]";
             return prefs.getString("recent", "[]");
         }
 
         @android.webkit.JavascriptInterface
         public String getBookmarks() {
-            String u = web.getUrl();
-            if (u == null || !u.startsWith("file:")) return "[]";
+            if (!onHome) return "[]";
             return prefs.getString("bookmarks", "[]");
         }
 
