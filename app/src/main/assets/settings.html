@@ -43,6 +43,18 @@ button:focus-visible{outline:3px solid #8ad98f;outline-offset:2px}
 .seg button{min-height:44px;min-width:44px}
 .s{font-size:13px}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+
+/* ===== Light + green redesign ===== */
+:root{--bg:#f3f4f1;--card:#fff;--line:#e6e9e4;--text:#111512;--mute:#7d857f;--acc:#1d6b3a;--red:#b3261e}
+html{color-scheme:light}
+html,body{background:var(--bg)!important;color:var(--text)}
+.back{background:#fff;color:var(--text)}.back:active{background:#eef3ee}
+.group{background:#fff;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:24px}
+button.row:active{background:#eef3ee}
+.ico{background:#e8f3ea;color:#1d6b3a}
+.seg{background:#eceee9;border:0}.seg button.on{background:#111512;color:#fff}
+.sw{background:#cfd5cf}.sw:after{background:#fff}.sw.on{background:#1d6b3a}.sw.on:after{background:#fff}
+.del:active{background:#fbe9e7}
 </style></head><body>
 
 <div class="view on" id="v-main">

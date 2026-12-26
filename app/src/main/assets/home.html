@@ -127,6 +127,68 @@ body::after{content:"";position:absolute;z-index:-1;pointer-events:none;top:24px
 .cele{animation:cele 1.5s ease-out 2}
 @keyframes cele{0%{box-shadow:0 0 0 0 rgba(138,217,143,.5)}100%{box-shadow:0 0 0 42px rgba(138,217,143,0)}}
 .empty{color:var(--mute);text-align:center;margin-top:50px}
+
+/* ===== Light + green redesign ===== */
+:root{--bg:#f3f4f1;--card:#ffffff;--line:#e6e9e4;--text:#111512;--mute:#7d857f;--acc:#1d6b3a;--k:#111512;--g:#1d6b3a;--lg:#cfeed6}
+html{color-scheme:light}
+body{background:var(--bg)!important;color:var(--text);padding-top:50px}
+body::before,body::after{display:none!important}
+h1{font-weight:800;letter-spacing:-.02em}
+.hi{color:var(--mute)}
+input{background:#fff;border:1px solid var(--line);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;color:var(--text);border-radius:99px}
+input:focus{border-color:var(--g);box-shadow:0 0 0 3px #1d6b3a22}
+header img{border-radius:50%}
+.hero{background:var(--k);border:0;box-shadow:none;border-radius:28px}
+.hero b{color:#fff}.hero span{color:#9fdcae}
+.hero .lg{background:#fff}
+.go{background:#9fdcae;color:#0b2a16}
+.cont,.today,.row,.job,.qcard{background:#fff;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:24px;color:var(--text)}
+.cont small{color:var(--mute)}.cont .op{color:var(--g)}
+.today{background:var(--k);color:#fff}
+.today .sub{color:#aab5ad}.today b{color:#fff}
+.ring .bg{stroke:#ffffff26}.ring .fg{stroke:#9fdcae}
+.streak{color:#ffd37a}
+.tile{background:#cfeed6!important;color:#111512!important;border:0;box-shadow:none;border-radius:24px;--hl:none}
+.tile:nth-child(4n+2){background:#fde3b8!important}
+.tile:nth-child(4n+3){background:#9fdcae!important}
+.tile:nth-child(4n+4){background:#e4e6e2!important}
+.tile:nth-child(1){background:var(--g)!important;color:#fff!important;background-image:repeating-linear-gradient(135deg,#ffffff14 0 2px,transparent 2px 8px)!important}
+.tile small{opacity:.7}
+.tl{color:#fff;background:var(--g)}
+.nm{color:var(--text)}.ds,.jd,.empty{color:var(--mute)}
+.row:active{background:#eef3ee}
+.chip{background:#fff;border:0;color:#111512;border-radius:99px;font-weight:700}
+.chip.on{background:var(--k);color:#fff}
+.back{color:var(--text);background:#fff;margin-left:0}
+.x{color:#b3261e}.x:active{background:#fbe9e7}
+.clr,.more{background:#fff;color:var(--g)}
+.tag{background:#e8f3ea;color:var(--g);font-weight:700}
+.tag.new{background:var(--g);color:#fff}
+.tag.dt{background:none;color:var(--mute)}
+.ap{background:var(--g);color:#fff}
+.job:active{background:#eef3ee}
+.av{color:#fff}
+.qtag{color:var(--g)}
+.qbar{background:#e1e5df}.qbar i{background:var(--g)}
+.opt{background:#fff;color:var(--text);border-color:transparent}
+.opt:active{background:#eef3ee}
+.opt.ok{background:var(--g);color:#fff;border-color:var(--g)}
+.opt.ok::after{color:#fff}
+.opt.bad{background:#fbe3e0;color:#7a1710;border-color:#e05a4f}
+.opt.bad::after{color:#b3261e}
+.qcard .qbig,.qcard [style*="8ad98f"]{color:var(--g)!important}
+.qcard.st[style*="1b4d2b"]{background:#dff3e3!important;color:#14532d!important}
+.qcard.st[style*="5c2a2a"]{background:#fbe3e0!important;color:#7a1710!important}
+.qcard.st[style*="5a4300"]{background:#fdebc5!important;color:#7a4e00!important}
+.sk .av,.skl{background:#e1e5df}
+.flash.g{background:radial-gradient(circle,#2f9a5633,transparent 70%)}
+.pop.g{color:var(--g)}
+.rip.g{background:rgba(29,107,58,.25)}
+@keyframes pu{0%{transform:scale(1)}40%{transform:scale(1.03);box-shadow:0 0 0 6px #1d6b3a33}100%{transform:scale(1)}}
+@keyframes cele{0%{box-shadow:0 0 0 0 rgba(29,107,58,.4)}100%{box-shadow:0 0 0 42px rgba(29,107,58,0)}}
+a:focus-visible,button:focus-visible,input:focus-visible,.chip:focus-visible{outline-color:var(--g)}
+.more{background:#fff}
+.today .ring .fg{stroke:#9fdcae}
 </style></head><body>
 <div id="app"></div>
 <script>
@@ -205,14 +267,14 @@ function quizMenu(){
   var statHtml='';
   if(st.tests){var ts=topicStats(st);
     statHtml='<div class="qcard"><div class="qtag">YOUR STATS</div><div class="ds" style="font-size:14px;color:var(--text)">'+st.tests+' tests · '+Math.round(st.ok/Math.max(1,st.total)*100)+'% correct overall</div>'+
-     (ts.best?'<div class="ds" style="margin-top:6px">Strongest topic: <b style="color:#8ad98f">'+esc(ts.best.c)+'</b> ('+Math.round(ts.best.r*100)+'%)</div>':'')+
+     (ts.best?'<div class="ds" style="margin-top:6px">Strongest topic: <b style="color:#1d6b3a">'+esc(ts.best.c)+'</b> ('+Math.round(ts.best.r*100)+'%)</div>':'')+
      (ts.worst&&ts.worst.c!==(ts.best&&ts.best.c)?'<div class="ds" style="margin-top:2px">Needs practice: <b style="color:#ffb4ab">'+esc(ts.worst.c)+'</b> ('+Math.round(ts.worst.r*100)+'%)</div>':'')+
      '<button class="clr" style="margin-top:10px" onclick="lsSet(\'qstats\',null);quizMenu()">Reset stats</button></div>'}
   app.innerHTML='<div class="top"><button class="back" aria-label="Back" onclick="history.back()">‹</button><h1>Mock test</h1></div>'+
-   '<div class="qcard" style="text-align:center"><div class="qbig" style="color:#8ad98f">'+ic('timer',44)+'</div><div class="nm" style="font-size:18px;margin-top:4px">'+QZ.all.length+' questions</div><div class="ds">10 questions · '+QZ.sec+' seconds each · answer shows when time is up</div></div>'+statHtml+
+   '<div class="qcard" style="text-align:center"><div class="qbig" style="color:#1d6b3a">'+ic('timer',44)+'</div><div class="nm" style="font-size:18px;margin-top:4px">'+QZ.all.length+' questions</div><div class="ds">10 questions · '+QZ.sec+' seconds each · answer shows when time is up</div></div>'+statHtml+
    '<div class="ds" style="margin:4px 4px 8px">Topic</div><div class="chips" id="qc">'+qCats().map(function(c){return '<div class="chip'+(c===QZ.cat?' on':'')+'" data-k="'+esc(c)+'">'+esc(c)+'</div>'}).join('')+'</div>'+
    '<div class="ds" style="margin:4px 4px 8px">Time per question</div><div class="chips" id="qt">'+[10,20,30,45].map(function(t){return '<div class="chip'+(t===QZ.sec?' on':'')+'" data-t="'+t+'">'+t+'s</div>'}).join('')+'</div>'+
-   '<button class="more" id="qs" style="background:#8ad98f;color:#003918">Start test</button>';
+   '<button class="more" id="qs" style="background:#1d6b3a;color:#fff">Start test</button>';
   document.getElementById('qc').onclick=function(e){var k=e.target.dataset&&e.target.dataset.k;if(!k)return;QZ.cat=k;quizMenu()};
   document.getElementById('qt').onclick=function(e){var t=e.target.dataset&&e.target.dataset.t;if(!t)return;lsSet('qtime',+t);quizMenu()};
   document.getElementById('qs').onclick=quizStart;
@@ -235,7 +297,7 @@ function quizQ(){
   QZ.tm=setInterval(function(){
     var left=total-(Date.now()-t0),bar=document.getElementById('tbar'),num=document.getElementById('tnum');
     if(!bar){stopTimer();return}
-    bar.style.width=Math.max(0,left/total*100)+'%';bar.style.background=left<5000?'#ff8a80':'#8ad98f';
+    bar.style.width=Math.max(0,left/total*100)+'%';bar.style.background=left<5000?'#ff8a80':'#1d6b3a';
     num.textContent=Math.max(0,Math.ceil(left/1000));num.style.color=left<5000?'#ff8a80':'';
     if(left<=0){stopTimer();QZ.tapBtn=null;qAnswer(null)}
   },100);
@@ -249,7 +311,7 @@ function qAnswer(b){
   else{res='bad';b.classList.add('bad');QZ.bad++;QZ.streak=0}
   QZ.log.push({c:q.category,r:res});bumpToday();
   fx(res);
-  document.getElementById('qn').innerHTML='<button class="more" id="qx" style="background:#8ad98f;color:#003918">'+(QZ.i+1<n?'Next':'See result')+'</button>';
+  document.getElementById('qn').innerHTML='<button class="more" id="qx" style="background:#1d6b3a;color:#fff">'+(QZ.i+1<n?'Next':'See result')+'</button>';
   document.getElementById('qx').onclick=function(){QZ.i++;QZ.i<n?quizQ():quizEnd()};
 }
 function ripple(k){
@@ -263,7 +325,7 @@ function fx(res){
   var k=good?'g':res==='miss'?'o':'r';
   var f=document.createElement('div');f.className='flash '+k;document.body.appendChild(f);setTimeout(function(){f.remove()},700);
   var m=document.createElement('div');m.className='pop '+k;
-  m.innerHTML=good?'<svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="34" fill="rgba(138,217,143,.16)" stroke="#8ad98f" stroke-width="4" stroke-dasharray="214" stroke-dashoffset="214" style="animation:dr .45s ease-out forwards"/><path d="M27 43l10 10 20-22" fill="none" stroke="#8ad98f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="48" stroke-dashoffset="48" style="animation:dr .3s .3s ease-out forwards"/></svg><span>ശരി!</span>':res==='miss'?'സമയം കഴിഞ്ഞു':'തെറ്റ്';
+  m.innerHTML=good?'<svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="34" fill="rgba(29,107,58,.16)" stroke="#1d6b3a" stroke-width="4" stroke-dasharray="214" stroke-dashoffset="214" style="animation:dr .45s ease-out forwards"/><path d="M27 43l10 10 20-22" fill="none" stroke="#1d6b3a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="48" stroke-dashoffset="48" style="animation:dr .3s .3s ease-out forwards"/></svg><span>ശരി!</span>':res==='miss'?'സമയം കഴിഞ്ഞു':'തെറ്റ്';
   document.body.appendChild(m);setTimeout(function(){m.remove()},1250);
   ripple(good?'g':res==='bad'?'r':null);
   try{navigator.vibrate&&navigator.vibrate(good?30:[60,40,60])}catch(e){}
@@ -280,20 +342,20 @@ function quizEnd(){
   var top=null;Object.keys(cats).forEach(function(c){var q=cats[c].ok/cats[c].total;if(!top||q>top.r||(q===top.r&&cats[c].total>cats[top.c].total))top={c:c,r:q}});
   var rows=Object.keys(cats).map(function(c){var x=cats[c];return '<div style="display:flex;align-items:center;gap:10px;margin:9px 0;font-size:13.5px"><span style="width:96px;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(c)+'</span><div class="qbar" style="flex:1;margin:0"><i style="width:'+(x.ok/x.total*100)+'%"></i></div><span style="width:34px;text-align:right;color:var(--mute)">'+x.ok+'/'+x.total+'</span></div>'}).join('');
   document.getElementById('app').innerHTML='<div class="top"><button class="back" aria-label="Back" onclick="quizMenu()">‹</button><h1>Result</h1></div>'+
-   '<div class="qcard" style="text-align:center;padding:26px 20px"><div class="qbig" style="color:#8ad98f">'+ic(r>=.8?'trophy':r>=.5?'thumb':'book',52)+'</div><div style="font-size:40px;font-weight:800;margin:6px 0">'+QZ.ok+' / '+n+'</div><div class="ds" style="font-size:15px">'+Math.round(r*100)+'% correct · '+(r>=.8?'അഭിനന്ദനങ്ങൾ!':r>=.5?'നല്ലത്, ഇനിയും മെച്ചപ്പെടുത്താം':'കൂടുതൽ പരിശീലിക്കാം')+'</div></div>'+
+   '<div class="qcard" style="text-align:center;padding:26px 20px"><div class="qbig" style="color:#1d6b3a">'+ic(r>=.8?'trophy':r>=.5?'thumb':'book',52)+'</div><div style="font-size:40px;font-weight:800;margin:6px 0">'+QZ.ok+' / '+n+'</div><div class="ds" style="font-size:15px">'+Math.round(r*100)+'% correct · '+(r>=.8?'അഭിനന്ദനങ്ങൾ!':r>=.5?'നല്ലത്, ഇനിയും മെച്ചപ്പെടുത്താം':'കൂടുതൽ പരിശീലിക്കാം')+'</div></div>'+
    '<div style="display:flex;gap:10px;margin-bottom:12px">'+
     '<div class="qcard st" style="background:#1b4d2b;color:#b6f2b9"><b>'+QZ.ok+'</b><span>Correct</span></div>'+
     '<div class="qcard st" style="background:#5c2a2a;color:#ffd8d4"><b>'+QZ.bad+'</b><span>Wrong</span></div>'+
     '<div class="qcard st" style="background:#5a4300;color:#ffdea0"><b>'+QZ.miss+'</b><span>Time up</span></div></div>'+
-   '<div class="qcard"><div class="qtag">BY TOPIC</div>'+rows+(top?'<div class="ds" style="margin-top:10px">Best topic this test: <b style="color:#8ad98f">'+esc(top.c)+'</b> ('+cats[top.c].ok+'/'+cats[top.c].total+')</div>':'')+'</div>'+
-   '<button class="more" id="qa" style="background:#8ad98f;color:#003918">Take another test</button><button class="more" onclick="quizMenu()">Change topic / time</button>';
+   '<div class="qcard"><div class="qtag">BY TOPIC</div>'+rows+(top?'<div class="ds" style="margin-top:10px">Best topic this test: <b style="color:#1d6b3a">'+esc(top.c)+'</b> ('+cats[top.c].ok+'/'+cats[top.c].total+')</div>':'')+'</div>'+
+   '<button class="more" id="qa" style="background:#1d6b3a;color:#fff">Take another test</button><button class="more" onclick="quizMenu()">Change topic / time</button>';
   document.getElementById('qa').onclick=quizStart;
   if(r>=.7)document.querySelector('.qcard').classList.add('cele');
 }
 var JOBS=[],JF='All',JLOAD=false;
 var JKEY={All:'',Kerala:'kerala',Central:'central|union|upsc|ssc|ibps|iit|nta|isro|drdo|icar|asrb|aiims',Railway:'railway|rrb|rrc|metro',Defence:'army|navy|air force|defence|crpf|bsf|cisf|itbp|police|agniveer',
  '10th':'10th|sslc|matric','+2':'\\+2|plus ?two|12th|higher secondary|hsc|intermediate','ITI':'iti|trade','Diploma':'diploma','Graduate':'graduate|degree|officer|assistant|clerk|engineer'};
-var JSHOW=10,JCOL=['#8ad98f','#7fb8ff','#ffc857','#ff9bd2','#c7a6ff','#7fe0c3','#ffb58a'];
+var JSHOW=10,JCOL=['#1d6b3a','#7fb8ff','#ffc857','#ff9bd2','#c7a6ff','#7fe0c3','#ffb58a'];
 function jobHtml(j,i){
   var t=j.t,m=t.match(/^(.*?)\s*[-–:]?\s*(?:Recruitment|Notification|Vacanc|Jobs?\b)/i);
   var org=(m&&m[1]&&m[1].length>2)?m[1]:t.split(/[:\-–|]/)[0].trim();
