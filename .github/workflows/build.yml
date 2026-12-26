@@ -29,6 +29,13 @@ jobs:
           test -n "$KEYSTORE_BASE64" || { echo "Missing secret KEYSTORE_BASE64"; exit 1; }
           echo "$KEYSTORE_BASE64" | base64 -d > app/psc.keystore
 
+      - name: Refresh bundled quiz questions
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/pravithp/Psc-question/main/questions.json -o /tmp/q.json \
+            && python3 -c "import json;assert len(json.load(open('/tmp/q.json')))>0" \
+            && cp /tmp/q.json app/src/main/assets/questions.json \
+            || echo "Using the questions file already in the app"
+
       - name: Build debug APK
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}

@@ -1088,6 +1088,47 @@ public class MainActivity extends Activity {
         }
 
         @android.webkit.JavascriptInterface
+        public String getQuestions() {
+            if (!onHome) return "[]";
+            String c = prefs.getString("quiz_cache", null);
+            if (c != null) return c;
+            try (java.io.InputStream in = getAssets().open("questions.json")) {
+                java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream();
+                byte[] b = new byte[8192];
+                int n;
+                while ((n = in.read(b)) > 0) o.write(b, 0, n);
+                return o.toString("UTF-8");
+            } catch (Exception e) {
+                return "[]";
+            }
+        }
+
+        @android.webkit.JavascriptInterface
+        public void fetchQuestions() {
+            if (!onHome) return;
+            new Thread(() -> {
+                try {
+                    java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(
+                        "https://raw.githubusercontent.com/pravithp/Psc-question/main/questions.json").openConnection();
+                    c.setConnectTimeout(8000);
+                    c.setReadTimeout(10000);
+                    if (c.getResponseCode() != 200) return;
+                    java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream();
+                    try (java.io.InputStream in = c.getInputStream()) {
+                        byte[] b = new byte[8192];
+                        int n;
+                        while ((n = in.read(b)) > 0) o.write(b, 0, n);
+                    }
+                    final String text = o.toString("UTF-8");
+                    if (new org.json.JSONArray(text).length() == 0) return;
+                    prefs.edit().putString("quiz_cache", text).apply();
+                    runOnUiThread(() -> { if (onHome) web.evaluateJavascript("window.onQuestions&&window.onQuestions(" + text + ")", null); });
+                } catch (Exception ignored) {
+                }
+            }).start();
+        }
+
+        @android.webkit.JavascriptInterface
         public String getJobsCache() {
             if (!onHome) return "[]";
             return prefs.getString("jobs_cache", "[]");
