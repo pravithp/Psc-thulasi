@@ -87,6 +87,11 @@ a{color:inherit;text-decoration:none}
 @keyframes pp{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-80%) scale(1)}}
 .leaf{position:fixed;top:-30px;pointer-events:none;z-index:55;animation:fall 1.8s ease-in forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(360deg);opacity:.2}}
+.st{flex:1;margin:0;padding:14px 8px;text-align:center}
+.st b{display:block;font-size:26px}
+.st span{font-size:12px}
+.flash.o{background:radial-gradient(circle,#ffc85766,transparent 70%)}
+.pop.o{color:#ffc857}
 .empty{color:var(--mute);text-align:center;margin-top:50px}
 </style></head><body>
 <div id="app"></div>
@@ -107,15 +112,6 @@ var CATS=[
   ['IBPS','https://www.ibps.in/','Bank exams'],
   ['SBI Careers','https://sbi.co.in/web/careers','State Bank jobs'],
   ['RBI Opportunities','https://opportunities.rbi.org.in/','Reserve Bank jobs']]},
- {id:'mock',t:'Mock tests',c:'#9fa8ff',bg:'#2f3558',fg:'#dfe1ff',e:'📝',wide:true,sub:'Practice tests for PSC, SSC, banking',items:[
-  ['Prepp Kerala PSC tests','https://prepp.in/kerala-psc-exam/mock_test','Kerala PSC mock tests'],
-  ['Testbook Kerala PSC','https://testbook.com/kerala-psc-10th-level-exam/test-series','10th level and other series'],
-  ['PSC PDF Banks model exams','https://www.pscpdfbanks.in/p/kerala-psc-model-exams.html','Kerala PSC online model exams'],
-  ['Toppers Exam Kerala PSC','https://toppersexam.com/state-level-exams/kpsc-civil-police-officer-mock-test','Kerala PSC mock tests'],
-  ['Testmocks Kerala PSC','https://testmocks.com/exams/kpsc-kerala-psc','Kerala PSC practice'],
-  ['Adda247 mock tests','https://www.adda247.com/mock-tests','Banking, SSC and more'],
-  ['Oliveboard free tests','https://www.oliveboard.in/free-test-series/','Free test series'],
-  ['AglaSem mock tests','https://mocktest.aglasem.com/','Free practice tests']]},
  {id:'portal',t:'Job portals',c:'#ff9bd2',bg:'#5c2a45',fg:'#ffd8ec',e:'💼',items:[
   ['Employment News','https://employmentnews.gov.in/','Weekly job news'],
   ['National Career Service','https://www.ncs.gov.in/','Government job portal']]}
@@ -136,56 +132,99 @@ function listView(title,items,c,empty,list){
      return list?'<div class="rw">'+row+'<button class="x" aria-label="Delete" onclick="PscApp.removeItem(\''+list+'\','+k+');render()">✕</button></div>':row;
    }).join(''):'<div class="empty">'+empty+'</div>');
 }
-var QZ={all:[],cat:'All',round:[],i:0,score:0,streak:0,locked:false};
+var QZ={all:[],cat:'All',round:[],i:0,ok:0,bad:0,miss:0,streak:0,locked:false,log:[],tm:null,sec:20};
+function ls(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function stopTimer(){if(QZ.tm){clearInterval(QZ.tm);QZ.tm=null}}
 function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 function qCats(){var s={};QZ.all.forEach(function(q){s[q.category]=1});return ['All'].concat(Object.keys(s))}
 function quizView(){QZ.all=jp('getQuestions');window.onQuestions=function(a){if(a&&a.length){QZ.all=a;if(document.getElementById('qs'))quizMenu()}};quizMenu();try{PscApp.fetchQuestions()}catch(e){}}
+function topicStats(st){var best=null,worst=null;
+  Object.keys(st.cats).forEach(function(c){var x=st.cats[c];if(x.total<3)return;var r=x.ok/x.total;
+    if(!best||r>best.r)best={c:c,r:r};if(!worst||r<worst.r)worst={c:c,r:r}});
+  return{best:best,worst:worst}}
 function quizMenu(){
-  var app=document.getElementById('app'),best=0;try{best=+localStorage.getItem('qbest')||0}catch(e){}
+  stopTimer();QZ.sec=ls('qtime',20);
+  var app=document.getElementById('app'),st=ls('qstats',{tests:0,ok:0,total:0,cats:{}});
   if(qCats().indexOf(QZ.cat)<0)QZ.cat='All';
-  app.innerHTML='<div class="top"><button class="back" onclick="history.back()">‹</button><h1>Practice quiz</h1></div>'+
-   '<div class="qcard" style="text-align:center"><div class="qbig">📝</div><div class="nm" style="font-size:18px;margin-top:4px">'+QZ.all.length+' questions</div><div class="ds">Pick a topic and answer 10 questions</div>'+(best?'<div class="ds" style="margin-top:8px;color:#ffc857">Best score: '+best+' / 10</div>':'')+'</div>'+
-   '<div class="chips" id="qc">'+qCats().map(function(c){return '<div class="chip'+(c===QZ.cat?' on':'')+'" data-k="'+esc(c)+'">'+esc(c)+'</div>'}).join('')+'</div>'+
-   '<button class="more" id="qs" style="background:#8ad98f;color:#003918">Start</button>';
+  var statHtml='';
+  if(st.tests){var ts=topicStats(st);
+    statHtml='<div class="qcard"><div class="qtag">YOUR STATS</div><div class="ds" style="font-size:14px;color:var(--text)">'+st.tests+' tests · '+Math.round(st.ok/Math.max(1,st.total)*100)+'% correct overall</div>'+
+     (ts.best?'<div class="ds" style="margin-top:6px">💪 Strongest: <b style="color:#8ad98f">'+esc(ts.best.c)+'</b> ('+Math.round(ts.best.r*100)+'%)</div>':'')+
+     (ts.worst&&ts.worst.c!==(ts.best&&ts.best.c)?'<div class="ds" style="margin-top:2px">📚 Needs practice: <b style="color:#ffb4ab">'+esc(ts.worst.c)+'</b> ('+Math.round(ts.worst.r*100)+'%)</div>':'')+
+     '<button class="clr" style="margin-top:10px" onclick="lsSet(\'qstats\',null);quizMenu()">Reset stats</button></div>'}
+  app.innerHTML='<div class="top"><button class="back" onclick="history.back()">‹</button><h1>Mock test</h1></div>'+
+   '<div class="qcard" style="text-align:center"><div class="qbig">⏱️</div><div class="nm" style="font-size:18px;margin-top:4px">'+QZ.all.length+' questions</div><div class="ds">10 questions · '+QZ.sec+' seconds each · answer shows when time is up</div></div>'+statHtml+
+   '<div class="ds" style="margin:4px 4px 8px">Topic</div><div class="chips" id="qc">'+qCats().map(function(c){return '<div class="chip'+(c===QZ.cat?' on':'')+'" data-k="'+esc(c)+'">'+esc(c)+'</div>'}).join('')+'</div>'+
+   '<div class="ds" style="margin:4px 4px 8px">Time per question</div><div class="chips" id="qt">'+[10,20,30,45].map(function(t){return '<div class="chip'+(t===QZ.sec?' on':'')+'" data-t="'+t+'">'+t+'s</div>'}).join('')+'</div>'+
+   '<button class="more" id="qs" style="background:#8ad98f;color:#003918">Start test</button>';
   document.getElementById('qc').onclick=function(e){var k=e.target.dataset&&e.target.dataset.k;if(!k)return;QZ.cat=k;quizMenu()};
+  document.getElementById('qt').onclick=function(e){var t=e.target.dataset&&e.target.dataset.t;if(!t)return;lsSet('qtime',+t);quizMenu()};
   document.getElementById('qs').onclick=quizStart;
 }
 function quizStart(){
   var pool=QZ.all.filter(function(q){return QZ.cat==='All'||q.category===QZ.cat});
   if(!pool.length)return;
-  QZ.round=shuf(pool).slice(0,10);QZ.i=0;QZ.score=0;QZ.streak=0;quizQ();
+  QZ.round=shuf(pool).slice(0,10);QZ.i=0;QZ.ok=0;QZ.bad=0;QZ.miss=0;QZ.streak=0;QZ.log=[];quizQ();
 }
 function quizQ(){
+  stopTimer();
   var q=QZ.round[QZ.i],n=QZ.round.length;QZ.locked=false;window.scrollTo(0,0);
   var opts=shuf(q.options.map(function(t,ix){return{t:t,ok:ix===q.answer}}));
   document.getElementById('app').innerHTML='<div class="top"><button class="back" onclick="quizMenu()">‹</button><h1>'+(QZ.i+1)+' / '+n+'</h1><span class="clr" style="background:none;color:#ffc857">🔥 '+QZ.streak+'</span></div>'+
-   '<div class="qbar"><i style="width:'+(QZ.i/n*100)+'%"></i></div>'+
+   '<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><div class="qbar" style="flex:1;margin:0"><i id="tbar" style="width:100%;transition:none"></i></div><b id="tnum" style="min-width:26px;text-align:right">'+QZ.sec+'</b></div>'+
    '<div class="qcard" id="qcard"><div class="qtag">'+esc(q.category)+'</div><div class="qtxt">'+esc(q.question)+'</div></div>'+
    '<div id="qo">'+opts.map(function(o){return '<button class="opt" data-ok="'+(o.ok?1:0)+'">'+esc(o.t)+'</button>'}).join('')+'</div><div id="qn"></div>';
-  document.getElementById('qo').onclick=function(e){
-    var b=e.target.closest('.opt');if(!b||QZ.locked)return;QZ.locked=true;
-    var good=b.dataset.ok==='1';
-    [].forEach.call(document.querySelectorAll('.opt'),function(x){if(x.dataset.ok==='1')x.classList.add('ok')});
-    if(good){QZ.score++;QZ.streak++}else{b.classList.add('bad');QZ.streak=0}
-    fx(good);
-    document.getElementById('qn').innerHTML='<button class="more" id="qx" style="background:#8ad98f;color:#003918">'+(QZ.i+1<n?'Next':'See result')+'</button>';
-    document.getElementById('qx').onclick=function(){QZ.i++;QZ.i<n?quizQ():quizEnd()};
-  };
+  document.getElementById('qo').onclick=function(e){var b=e.target.closest('.opt');if(b)qAnswer(b)};
+  var total=QZ.sec*1000,t0=Date.now();
+  QZ.tm=setInterval(function(){
+    var left=total-(Date.now()-t0),bar=document.getElementById('tbar'),num=document.getElementById('tnum');
+    if(!bar){stopTimer();return}
+    bar.style.width=Math.max(0,left/total*100)+'%';bar.style.background=left<5000?'#ff8a80':'#8ad98f';
+    num.textContent=Math.max(0,Math.ceil(left/1000));num.style.color=left<5000?'#ff8a80':'';
+    if(left<=0){stopTimer();qAnswer(null)}
+  },100);
 }
-function fx(good){
-  var c=document.getElementById('qcard');c.classList.remove('shake','pulse');void c.offsetWidth;c.classList.add(good?'pulse':'shake');
-  var f=document.createElement('div');f.className='flash '+(good?'g':'r');document.body.appendChild(f);setTimeout(function(){f.remove()},700);
-  var m=document.createElement('div');m.className='pop '+(good?'g':'r');m.textContent=good?'ശരി! ✓':'തെറ്റ് ✗';document.body.appendChild(m);setTimeout(function(){m.remove()},900);
+function qAnswer(b){
+  if(QZ.locked)return;QZ.locked=true;stopTimer();
+  var q=QZ.round[QZ.i],n=QZ.round.length,res;
+  [].forEach.call(document.querySelectorAll('.opt'),function(x){if(x.dataset.ok==='1')x.classList.add('ok')});
+  if(!b){res='miss';QZ.miss++;QZ.streak=0}
+  else if(b.dataset.ok==='1'){res='ok';QZ.ok++;QZ.streak++}
+  else{res='bad';b.classList.add('bad');QZ.bad++;QZ.streak=0}
+  QZ.log.push({c:q.category,r:res});
+  fx(res);
+  document.getElementById('qn').innerHTML='<button class="more" id="qx" style="background:#8ad98f;color:#003918">'+(QZ.i+1<n?'Next':'See result')+'</button>';
+  document.getElementById('qx').onclick=function(){QZ.i++;QZ.i<n?quizQ():quizEnd()};
+}
+function fx(res){
+  var good=res==='ok',c=document.getElementById('qcard');c.classList.remove('shake','pulse');void c.offsetWidth;c.classList.add(good?'pulse':'shake');
+  var k=good?'g':res==='miss'?'o':'r';
+  var f=document.createElement('div');f.className='flash '+k;document.body.appendChild(f);setTimeout(function(){f.remove()},700);
+  var m=document.createElement('div');m.className='pop '+k;m.textContent=good?'ശരി! ✓':res==='miss'?'സമയം കഴിഞ്ഞു ⏰':'തെറ്റ് ✗';document.body.appendChild(m);setTimeout(function(){m.remove()},900);
   if(good)leaves(22);
   try{navigator.vibrate&&navigator.vibrate(good?30:[60,40,60])}catch(e){}
 }
 function leaves(n){for(var k=0;k<n;k++){var p=document.createElement('span');p.className='leaf';p.textContent=['🍃','✨','🌿'][k%3];p.style.left=(Math.random()*100)+'vw';p.style.animationDelay=(Math.random()*.3)+'s';p.style.fontSize=(16+Math.random()*16)+'px';document.body.appendChild(p);(function(x){setTimeout(function(){x.remove()},2100)})(p)}}
 function quizEnd(){
-  var n=QZ.round.length,s=QZ.score,r=s/n;
-  try{if(s>(+localStorage.getItem('qbest')||0))localStorage.setItem('qbest',s)}catch(e){}
+  stopTimer();
+  var n=QZ.round.length,r=QZ.ok/n,cats={};
+  QZ.log.forEach(function(l){var x=cats[l.c]||(cats[l.c]={ok:0,total:0});x.total++;if(l.r==='ok')x.ok++});
+  var st=ls('qstats',null)||{tests:0,ok:0,total:0,cats:{}};
+  st.tests++;st.ok+=QZ.ok;st.total+=n;
+  Object.keys(cats).forEach(function(c){var x=st.cats[c]||(st.cats[c]={ok:0,total:0});x.ok+=cats[c].ok;x.total+=cats[c].total});
+  lsSet('qstats',st);
+  var best=ls('qbest',0);if(QZ.ok>best)lsSet('qbest',QZ.ok);
+  var top=null;Object.keys(cats).forEach(function(c){var q=cats[c].ok/cats[c].total;if(!top||q>top.r||(q===top.r&&cats[c].total>cats[top.c].total))top={c:c,r:q}});
+  var rows=Object.keys(cats).map(function(c){var x=cats[c];return '<div style="display:flex;align-items:center;gap:10px;margin:9px 0;font-size:13.5px"><span style="width:96px;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(c)+'</span><div class="qbar" style="flex:1;margin:0"><i style="width:'+(x.ok/x.total*100)+'%"></i></div><span style="width:34px;text-align:right;color:var(--mute)">'+x.ok+'/'+x.total+'</span></div>'}).join('');
   document.getElementById('app').innerHTML='<div class="top"><button class="back" onclick="quizMenu()">‹</button><h1>Result</h1></div>'+
-   '<div class="qcard" style="text-align:center;padding:30px 20px"><div class="qbig" style="font-size:56px">'+(r>=.8?'🏆':r>=.5?'👍':'📚')+'</div><div style="font-size:40px;font-weight:800;margin:8px 0">'+s+' / '+n+'</div><div class="ds" style="font-size:15px">'+(r>=.8?'അഭിനന്ദനങ്ങൾ! മികച്ച പ്രകടനം':r>=.5?'നല്ലത്, ഇനിയും മെച്ചപ്പെടുത്താം':'കൂടുതൽ പരിശീലിക്കാം')+'</div></div>'+
-   '<button class="more" id="qa" style="background:#8ad98f;color:#003918">Play again</button><button class="more" onclick="quizMenu()">Change topic</button>';
+   '<div class="qcard" style="text-align:center;padding:26px 20px"><div class="qbig" style="font-size:52px">'+(r>=.8?'🏆':r>=.5?'👍':'📚')+'</div><div style="font-size:40px;font-weight:800;margin:6px 0">'+QZ.ok+' / '+n+'</div><div class="ds" style="font-size:15px">'+Math.round(r*100)+'% correct · '+(r>=.8?'അഭിനന്ദനങ്ങൾ!':r>=.5?'നല്ലത്, ഇനിയും മെച്ചപ്പെടുത്താം':'കൂടുതൽ പരിശീലിക്കാം')+'</div></div>'+
+   '<div style="display:flex;gap:10px;margin-bottom:12px">'+
+    '<div class="qcard st" style="background:#1b4d2b;color:#b6f2b9"><b>'+QZ.ok+'</b><span>Correct</span></div>'+
+    '<div class="qcard st" style="background:#5c2a2a;color:#ffd8d4"><b>'+QZ.bad+'</b><span>Wrong</span></div>'+
+    '<div class="qcard st" style="background:#5a4300;color:#ffdea0"><b>'+QZ.miss+'</b><span>Time up</span></div></div>'+
+   '<div class="qcard"><div class="qtag">BY TOPIC</div>'+rows+(top?'<div class="ds" style="margin-top:10px">⭐ Best topic this test: <b style="color:#8ad98f">'+esc(top.c)+'</b> ('+cats[top.c].ok+'/'+cats[top.c].total+')</div>':'')+'</div>'+
+   '<button class="more" id="qa" style="background:#8ad98f;color:#003918">Take another test</button><button class="more" onclick="quizMenu()">Change topic / time</button>';
   document.getElementById('qa').onclick=quizStart;
   if(r>=.7)leaves(40);
 }
@@ -233,10 +272,12 @@ function jobsView(app){
   setTimeout(function(){if(JLOAD&&document.getElementById('js'))window.onJobs(JOBS.length?JOBS:null,'timed out')},30000);
 }
 function render(){
+  stopTimer();
   var h=location.hash.replace('#',''),app=document.getElementById('app');
   window.scrollTo(0,0);
   if(h.indexOf('c=')===0){
     var id=h.slice(2);
+    stopTimer();
     if(id==='jobs'){jobsView(app);return}
     if(id==='quiz'){quizView();return}
     if(id==='recent'){app.innerHTML=listView('Recent',jp('getRecent').map(function(x){return[x.t||x.u,x.u,short(x.u)]}),'#c7a6ff','No sites opened yet','recent');return}
@@ -252,7 +293,7 @@ function render(){
   if(rec.length)t+='<a class="cont" style="display:flex" href="'+esc(rec[0].u)+'"><div class="tx"><small>Continue where you left off</small><b>'+esc(rec[0].t||rec[0].u)+'</b></div><div class="op">Open ›</div></a>';
   t+='<div class="tiles"><a class="tile wide" style="background:#00504a;color:#a0f2e6" href="#c=jobs"><span class="e">🔔</span><div>Latest jobs<br><small>New vacancies, filter by Kerala, 10th, ITI</small></div></a>';
   CATS.filter(function(c){return c.wide}).forEach(function(c){t+='<a class="tile wide" style="background:'+c.bg+';color:'+c.fg+'" href="#c='+c.id+'"><span class="e">'+c.e+'</span><div>'+c.t+'<br><small>'+c.sub+'</small></div></a>'});
-  t+='<a class="tile wide" style="background:#4a2f1d;color:#ffdcc2" href="#c=quiz"><span class="e">🎯</span><div>Practice quiz<br><small>Answer questions, earn points</small></div></a>';
+  t+='<a class="tile wide" style="background:#4a2f1d;color:#ffdcc2" href="#c=quiz"><span class="e">🎯</span><div>Mock test<br><small>Timed questions, score and stats</small></div></a>';
   CATS.filter(function(c){return !c.wide}).forEach(function(c){t+='<a class="tile" style="background:'+c.bg+';color:'+c.fg+'" href="#c='+c.id+'"><span class="e">'+c.e+'</span>'+c.t+'<small>'+c.items.length+' sites</small></a>'});
   t+='<a class="tile" style="background:#43375e;color:#e8ddff" href="#c=recent"><span class="e">🕘</span>Recent<small>'+rec.length+' sites</small></a>'
    +'<a class="tile" style="background:#5b3a1e;color:#ffdcc2" href="#c=saved"><span class="e">★</span>Saved<small>'+bm.length+' bookmarks</small></a></div></div>';
