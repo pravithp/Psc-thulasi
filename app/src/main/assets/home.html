@@ -3,6 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Home</title>
+<script src="facts.js"></script>
 <style>
 @font-face{font-family:NotoMl;font-weight:400;src:url(fonts/ml-400.woff2) format('woff2');unicode-range:U+0D00-0D7F,U+200C-200D,U+25CC;font-display:swap}
 @font-face{font-family:NotoMl;font-weight:600;src:url(fonts/ml-600.woff2) format('woff2');unicode-range:U+0D00-0D7F,U+200C-200D,U+25CC;font-display:swap}
@@ -276,6 +277,29 @@ input{height:48px;padding:0 18px;box-shadow:var(--sh);border:1px solid #edf1ee}
 .tp .pb{margin-top:5px}
 .sec{font-size:12px;font-weight:800;color:var(--mute);letter-spacing:.05em;margin:16px 4px 8px;text-transform:uppercase}
 .more{border-radius:99px;box-shadow:var(--sh)}
+
+.gk{cursor:pointer}
+.gk .pv{font-size:15px;font-weight:600;line-height:1.5;margin:8px 0 10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gk .rd{font-size:13px;font-weight:700;color:var(--g)}
+.fo{position:fixed;inset:0;z-index:80;background:rgba(15,22,19,.55);display:flex;align-items:center;justify-content:center;padding:22px;animation:fi .2s ease-out}
+.fc{background:#fff;border-radius:28px;padding:22px;width:100%;max-width:360px;box-shadow:0 24px 60px -12px rgba(0,0,0,.4);animation:fp .28s cubic-bezier(.16,1,.3,1)}
+.fc .hd{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:800;color:var(--g);letter-spacing:.05em}
+.fc .tg{background:var(--soft);color:var(--g);border-radius:99px;padding:4px 10px;font-size:12px;letter-spacing:0}
+.fc .tx{font-size:19px;font-weight:700;line-height:1.55;margin:16px 0 14px}
+.fc .xn{font-size:12.5px;font-weight:700;color:var(--g);margin-bottom:12px}
+.fc .bt{display:flex;gap:10px;align-items:center}
+.fc button{border:0;font:inherit;font-weight:700;border-radius:99px;min-height:48px;display:flex;align-items:center;justify-content:center;gap:6px}
+.fc .lk{width:52px;background:var(--bg);color:var(--mute)}
+.fc .lk.on{background:#fee2e2;color:#e11d48}
+.fc .lk.on svg{fill:#e11d48}
+.fc .nx{flex:1;background:var(--bg);color:var(--text)}
+.fc .cl{flex:1;background:var(--g);color:#fff}
+@keyframes fi{from{opacity:0}}
+@keyframes fp{from{opacity:0;transform:translateY(24px) scale(.94)}}
+@keyframes hb{40%{transform:scale(1.35)}}
+.fc .lk svg{transform-origin:center;transform-box:fill-box}
+.fc .lk.hp svg{animation:hb .35s}
+.lvn{font-weight:800}
 </style></head><body>
 <div id="app"></div><nav id="nav" aria-label="Main"></nav>
 <script>
@@ -289,6 +313,7 @@ refresh:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
 check:'<path d="M20 6 9 17l-5-5"/>',
 settings:'<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
 chart:'<path d="M3 3v18h18"/><path d="M7 16V9M12 16V5M17 16v-4"/>',
+heart:'<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
 home:'<path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/>',
 star:'<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>',
 bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
@@ -358,17 +383,28 @@ function scoreHtml(){var r=SR,a=winStats(r,0),b=winStats(r,r),st=ls('qstats',{to
  return '<div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="t">Study score · '+r+' days</div><div class="big">'+(acc===null?'--':acc+'%')+dl+'</div></div>'+
   '<div class="rg"><button class="'+(r===7?'on':'')+'" onclick="SR=7;scoreDraw()">7d</button><button class="'+(r===30?'on':'')+'" onclick="SR=30;scoreDraw()">30d</button></div></div>'+
   (a.n?sparkSvg(a.pts):'<div class="em">Answer a few mock test questions to see your score here.</div>')+
-  '<div class="ft"><span>Level '+(Math.floor(xi/200)+1)+(sk?' · '+ic('flame',13)+' '+sk+(sk===1?' day streak':' day streak'):'')+'</span><span class="pl">'+a.n+' Qs</span></div>'}
+  '<div class="ft"><span>Level '+lvInfo().n+' · <b class="lvn">'+lvInfo().name+'</b>'+(sk?' · '+ic('flame',13)+' '+sk+(sk===1?' day streak':' day streak'):'')+'</span><span class="pl">'+a.n+' Qs</span></div>'}
 function scoreDraw(){var e=document.getElementById('sc');if(e)e.innerHTML=scoreHtml();var x=document.getElementById('xpc');if(x)x.innerHTML=xpHtml()}
-function xpHtml(){var xi=xpGet(),into=xi%200;return '<div class="l">XP earned</div><div class="v">'+xi+'</div><div class="pb"><i style="width:'+(into/2)+'%"></i></div><div class="s">'+(200-into)+' XP to level '+(Math.floor(xi/200)+2)+'</div>'}
-function gkQ(){var a=jp('getQuestions');if(!a.length)return null;var d=dayKey(),h=0;for(var i=0;i<d.length;i++)h=(h*31+d.charCodeAt(i))>>>0;return a[(h+(window.GKI||0))%a.length]}
-function gkHtml(){var q=gkQ();if(!q)return '';var open=window.GKR===q.id;
- return '<div class="hd"><span><i></i>DAILY GK PULSE</span><button onclick="gkNext()" aria-label="Next question">'+ic('refresh',14)+' Next</button></div><div class="q">'+esc(q.question)+'</div>'+
-  (open?'<div class="rv open"><span>'+ic('check',16)+' '+esc(q.options[q.answer])+'</span></div>':'<button class="rv" onclick="gkReveal()"><span>Tap to reveal</span><b>+10 XP</b></button>')}
+function xpHtml(){var L=lvInfo();return '<div class="l">Level '+L.n+'</div><div class="v" style="font-size:24px;line-height:1.3">'+L.name+'</div><div class="pb"><i style="width:'+(L.into/2)+'%"></i></div><div class="s">'+L.xp+' XP · '+(200-L.into)+' to '+(L.next?L.next:'level '+(L.n+1))+'</div>'}
+var LV=['വിത്ത്','മുള','തൈ','തളിര്','ചെടി','പൂവ്','കായ്','വൃക്ഷം','തണൽമരം','തുളസി ഗുരു'];
+function lvInfo(){var xi=xpGet(),n=Math.floor(xi/200)+1;return{n:n,name:LV[Math.min(n,LV.length)-1],into:xi%200,xp:xi,next:n<LV.length?LV[n]:null}}
+function facts(){var a=window.FACTS||[],c=ls('qfcache',null);return(c&&c.length>a.length)?c:a}
+function dayHash(){var d=dayKey(),h=0;for(var i=0;i<d.length;i++)h=(h*31+d.charCodeAt(i))>>>0;return h}
+function curFact(){var a=facts();return a.length?a[(dayHash()+(window.FI||0))%a.length]:null}
+function gkHtml(){var f=curFact();if(!f)return '';return '<div class="hd"><span><i></i>DAILY FACT</span><span class="rd">Read ›</span></div><div class="pv">'+esc(f.text)+'</div>'}
 function gkDraw(){var e=document.getElementById('gk');if(e)e.innerHTML=gkHtml()}
-function gkReveal(){var q=gkQ();if(!q)return;window.GKR=q.id;var g=ls('qgk',{d:'',ids:[]});if(g.d!==dayKey()){g={d:dayKey(),ids:[]}}
- if(g.ids.indexOf(q.id)<0){g.ids.push(q.id);addXP(10)}lsSet('qgk',g);gkDraw();scoreDraw()}
-function gkNext(){window.GKI=(window.GKI||0)+1;window.GKR=null;gkDraw()}
+function factOpen(){var f=curFact();if(!f||document.getElementById('fo'))return;
+ var g=ls('qfx',{d:'',n:0}),first=false;if(g.d!==dayKey())g={d:dayKey(),n:0};if(!g.n){g.n=1;first=true;addXP(10)}lsSet('qfx',g);
+ var liked=ls('qlikes',[]).indexOf(f.id)>=0;
+ var o=document.createElement('div');o.className='fo';o.id='fo';
+ o.onclick=function(e){if(e.target===o)factClose()};
+ o.innerHTML='<div class="fc" role="dialog" aria-modal="true" aria-label="Daily fact"><div class="hd"><span>DAILY FACT</span><span class="tg">'+esc(f.tag)+'</span></div><div class="tx">'+esc(f.text)+'</div>'+(first?'<div class="xn">+10 XP</div>':'')+
+  '<div class="bt"><button class="lk'+(liked?' on':'')+'" id="flk" aria-label="Like" onclick="factLike('+f.id+')">'+ic('heart',22)+'</button><button class="nx" onclick="factNext()">Next fact</button><button class="cl" onclick="factClose()">Got it</button></div></div>';
+ document.body.appendChild(o);scoreDraw()}
+function factClose(){var o=document.getElementById('fo');if(o)o.remove();gkDraw();scoreDraw()}
+function factNext(){var o=document.getElementById('fo');if(o)o.remove();window.FI=(window.FI||0)+1;factOpen()}
+function factLike(id){var l=ls('qlikes',[]),i=l.indexOf(id);if(i>=0)l.splice(i,1);else l.push(id);lsSet('qlikes',l);var b=document.getElementById('flk');b.classList.toggle('on',i<0);b.classList.remove("hp");void b.offsetWidth;if(i<0)b.classList.add("hp");try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}}
+try{fetch('https://raw.githubusercontent.com/pravithp/Psc-question/main/facts.json').then(function(r){return r.json()}).then(function(a){if(Array.isArray(a)&&a.length)lsSet('qfcache',a)}).catch(function(){})}catch(e){}
 var QZ={all:[],cat:'All',round:[],i:0,ok:0,bad:0,miss:0,streak:0,locked:false,log:[],tm:null,sec:20};
 function ls(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
@@ -543,13 +579,14 @@ function render(){
    +'<div class="mini xp" id="xpc">'+xpHtml()+'</div></div>'
    +'<a class="hero" href="https://thulasi.psc.kerala.gov.in/thulasi/"><div class="lg"><img src="logo.png" alt=""></div><div><b>Thulasi</b><span>Login and apply</span></div><div class="go">›</div></a>';
   if(rec.length)t+='<a class="cont" style="display:flex" href="'+esc(rec[0].u)+'"><div class="tx"><small>Continue where you left off</small><b>'+esc(rec[0].t||rec[0].u)+'</b></div><div class="op">Open ›</div></a>';
-  t+='<div class="gk" id="gk">'+gkHtml()+'</div>';
+  t+='<div class="gk" id="gk" role="button" tabindex="0" onclick="factOpen()">'+gkHtml()+'</div>';
   var TC={psc:['#dcfce7','#15803d'],central:['#dbeafe','#1d4ed8'],bank:['#fef3c7','#b45309'],portal:['#ede9fe','#6d28d9'],recent:['#fce7f3','#be185d'],saved:['#ffedd5','#c2410c'],jobs:['#ccfbf1','#0f766e'],quiz:['#fde68a','#b45309']};
   function tl(cls,href,key,icon,name,sub){var c=TC[key];return '<a class="tile2 '+cls+'" href="'+href+'"><span class="ti" style="background:'+c[0]+';color:'+c[1]+'">'+ic(icon,20)+'</span><div><b>'+name+'</b><small>'+sub+'</small></div></a>'}
   t+='<div class="tiles">'+tl('t1','#c=jobs','jobs','bell','Latest jobs','New vacancies')+tl('t2','#c=quiz','quiz','target','Mock test',(jp('getQuestions').length||'')+' questions');
   CATS.forEach(function(c){t+=tl('','#c='+c.id,c.id,c.e,c.t,c.items.length+' sites')});
   t+=tl('','#c=recent','recent','clock','Recent',rec.length+(rec.length===1?' site':' sites'))+tl('','#c=saved','saved','star','Saved',bm.length+(bm.length===1?' bookmark':' bookmarks'))+'</div></div>';
   app.innerHTML=t;
+  if(!location.hash.replace('#','')&&facts().length&&ls('qfday','')!==dayKey()){lsSet('qfday',dayKey());setTimeout(factOpen,500)}
   var q=document.getElementById('q');
   function all(){var a=[];CATS.forEach(function(c){c.items.forEach(function(i){a.push([i[0],i[1],i[2],c.c])})});
     bm.forEach(function(x){a.push([x.t||x.u,x.u,short(x.u),'#ffd6a5'])});return a}

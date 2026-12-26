@@ -35,6 +35,9 @@ jobs:
             && python3 -c "import json;assert len(json.load(open('/tmp/q.json')))>0" \
             && cp /tmp/q.json app/src/main/assets/questions.json \
             || echo "Using the questions file already in the app"
+          curl -fsSL https://raw.githubusercontent.com/pravithp/Psc-question/main/facts.json -o /tmp/f.json \
+            && python3 -c "import json;d=json.load(open('/tmp/f.json'));assert len(d)>0;open('app/src/main/assets/facts.js','w',encoding='utf-8').write('window.FACTS='+json.dumps(d,ensure_ascii=False)+';')" \
+            || echo "Using the facts file already in the app"
 
       - name: Build debug APK
         env:
