@@ -73,7 +73,7 @@ a{color:inherit;text-decoration:none}
 .qtxt{font-size:18px;font-weight:650;line-height:1.35}
 .qbar{height:6px;background:#2d332e;border-radius:3px;margin:0 0 10px}
 .qbar i{display:block;height:100%;background:#8ad98f;border-radius:3px;transition:width .3s}
-.opt{display:block;width:100%;text-align:left;margin-bottom:10px;padding:15px 18px;border-radius:20px;border:2px solid transparent;background:var(--card);color:var(--text);font-size:15.5px;font:inherit}
+.opt{position:relative;overflow:hidden;display:block;width:100%;text-align:left;margin-bottom:10px;padding:15px 18px;border-radius:20px;border:2px solid transparent;background:var(--card);color:var(--text);font-size:15.5px;font:inherit}
 .opt:active{background:#262b27}
 .opt.ok{background:#1b4d2b;border-color:#8ad98f}
 .opt.bad{background:#5c2a2a;border-color:#ff8a80}
@@ -85,11 +85,9 @@ a{color:inherit;text-decoration:none}
 .flash.g{background:radial-gradient(circle,#8ad98f55,transparent 70%)}
 .flash.r{background:radial-gradient(circle,#ff6b6b55,transparent 70%)}
 @keyframes fl{from{opacity:1}to{opacity:0}}
-.pop{position:fixed;left:50%;top:38%;font-size:38px;font-weight:800;pointer-events:none;z-index:60;animation:pp .9s forwards}
+.pop{position:fixed;left:50%;top:36%;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:34px;font-weight:800;pointer-events:none;z-index:60;animation:pp 1.2s forwards}
 .pop.g{color:#8ad98f}.pop.r{color:#ff8a80}
 @keyframes pp{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-80%) scale(1)}}
-.leaf{position:fixed;top:-30px;pointer-events:none;z-index:55;animation:fall 1.8s ease-in forwards}
-@keyframes fall{to{transform:translateY(110vh) rotate(360deg);opacity:.2}}
 .st{flex:1;margin:0;padding:14px 8px;text-align:center}
 .st b{display:block;font-size:26px}
 .st span{font-size:12px}
@@ -108,7 +106,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,.chip:focus-visible{out
 .sk .av{background:#2d332e}
 .skl{height:12px;border-radius:6px;background:#2d332e;margin:6px 0;animation:sk 1.2s ease-in-out infinite}
 @keyframes sk{50%{opacity:.45}}
-@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.leaf{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 .tile{--hl:rgba(255,255,255,.1)}
 @supports (background:color-mix(in srgb,red,blue)){.tile{background:linear-gradient(150deg,color-mix(in srgb,var(--tc) 88%,white 12%),color-mix(in srgb,var(--tc) 72%,black 8%))}}
 body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:radial-gradient(38% 26% at 12% 8%,rgba(60,170,95,.42),transparent 70%),radial-gradient(34% 26% at 92% 42%,rgba(20,184,166,.28),transparent 70%),radial-gradient(40% 28% at 15% 92%,rgba(124,92,255,.26),transparent 70%);animation:drift 26s ease-in-out infinite alternate}
@@ -122,6 +120,12 @@ body::after{content:"";position:absolute;z-index:-1;pointer-events:none;top:24px
 .today b{display:block;font-size:15.5px}
 .today .sub{color:var(--mute);font-size:13px}
 .streak{margin-left:auto;display:flex;align-items:center;gap:5px;color:#ffc857;font-weight:700;font-size:14px;flex:none}
+.rip{position:absolute;border-radius:50%;transform:scale(0);opacity:.9;pointer-events:none;animation:rp .65s ease-out forwards}
+.rip.g{background:rgba(138,217,143,.38)}.rip.r{background:rgba(255,138,128,.34)}
+@keyframes rp{to{transform:scale(1);opacity:0}}
+@keyframes dr{to{stroke-dashoffset:0}}
+.cele{animation:cele 1.5s ease-out 2}
+@keyframes cele{0%{box-shadow:0 0 0 0 rgba(138,217,143,.5)}100%{box-shadow:0 0 0 42px rgba(138,217,143,0)}}
 .empty{color:var(--mute);text-align:center;margin-top:50px}
 </style></head><body>
 <div id="app"></div>
@@ -226,14 +230,14 @@ function quizQ(){
    '<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><div class="qbar" style="flex:1;margin:0"><i id="tbar" style="width:100%;transition:none"></i></div><b id="tnum" style="min-width:26px;text-align:right">'+QZ.sec+'</b></div>'+
    '<div class="qcard" id="qcard"><div class="qtag">'+esc(q.category)+'</div><div class="qtxt">'+esc(q.question)+'</div></div>'+
    '<div id="qo">'+opts.map(function(o){return '<button class="opt" data-ok="'+(o.ok?1:0)+'">'+esc(o.t)+'</button>'}).join('')+'</div><div id="qn"></div>';
-  document.getElementById('qo').onclick=function(e){var b=e.target.closest('.opt');if(b)qAnswer(b)};
+  document.getElementById('qo').onclick=function(e){var b=e.target.closest('.opt');if(b){QZ.tapBtn=b;QZ.pt={x:e.clientX,y:e.clientY};qAnswer(b)}};
   var total=QZ.sec*1000,t0=Date.now();
   QZ.tm=setInterval(function(){
     var left=total-(Date.now()-t0),bar=document.getElementById('tbar'),num=document.getElementById('tnum');
     if(!bar){stopTimer();return}
     bar.style.width=Math.max(0,left/total*100)+'%';bar.style.background=left<5000?'#ff8a80':'#8ad98f';
     num.textContent=Math.max(0,Math.ceil(left/1000));num.style.color=left<5000?'#ff8a80':'';
-    if(left<=0){stopTimer();qAnswer(null)}
+    if(left<=0){stopTimer();QZ.tapBtn=null;qAnswer(null)}
   },100);
 }
 function qAnswer(b){
@@ -248,15 +252,22 @@ function qAnswer(b){
   document.getElementById('qn').innerHTML='<button class="more" id="qx" style="background:#8ad98f;color:#003918">'+(QZ.i+1<n?'Next':'See result')+'</button>';
   document.getElementById('qx').onclick=function(){QZ.i++;QZ.i<n?quizQ():quizEnd()};
 }
+function ripple(k){
+  var b=QZ.tapBtn;if(!k||!b)return;var rc=b.getBoundingClientRect(),pt=QZ.pt||{x:rc.left+rc.width/2,y:rc.top+rc.height/2};
+  var s=document.createElement('span');s.className='rip '+k;var d=Math.max(rc.width,rc.height)*2.2;
+  s.style.cssText='width:'+d+'px;height:'+d+'px;left:'+(pt.x-rc.left-d/2)+'px;top:'+(pt.y-rc.top-d/2)+'px';
+  b.appendChild(s);setTimeout(function(){s.remove()},700);
+}
 function fx(res){
   var good=res==='ok',c=document.getElementById('qcard');c.classList.remove('shake','pulse');void c.offsetWidth;c.classList.add(good?'pulse':'shake');
   var k=good?'g':res==='miss'?'o':'r';
   var f=document.createElement('div');f.className='flash '+k;document.body.appendChild(f);setTimeout(function(){f.remove()},700);
-  var m=document.createElement('div');m.className='pop '+k;m.textContent=good?'ശരി! ✓':res==='miss'?'സമയം കഴിഞ്ഞു ⏰':'തെറ്റ് ✗';document.body.appendChild(m);setTimeout(function(){m.remove()},900);
-  if(good)leaves(22);
+  var m=document.createElement('div');m.className='pop '+k;
+  m.innerHTML=good?'<svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="34" fill="rgba(138,217,143,.16)" stroke="#8ad98f" stroke-width="4" stroke-dasharray="214" stroke-dashoffset="214" style="animation:dr .45s ease-out forwards"/><path d="M27 43l10 10 20-22" fill="none" stroke="#8ad98f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="48" stroke-dashoffset="48" style="animation:dr .3s .3s ease-out forwards"/></svg><span>ശരി!</span>':res==='miss'?'സമയം കഴിഞ്ഞു':'തെറ്റ്';
+  document.body.appendChild(m);setTimeout(function(){m.remove()},1250);
+  ripple(good?'g':res==='bad'?'r':null);
   try{navigator.vibrate&&navigator.vibrate(good?30:[60,40,60])}catch(e){}
 }
-function leaves(n){for(var k=0;k<n;k++){var p=document.createElement('span');p.className='leaf';p.textContent=['🍃','✨','🌿'][k%3];p.style.left=(Math.random()*100)+'vw';p.style.animationDelay=(Math.random()*.3)+'s';p.style.fontSize=(16+Math.random()*16)+'px';document.body.appendChild(p);(function(x){setTimeout(function(){x.remove()},2100)})(p)}}
 function quizEnd(){
   stopTimer();
   var n=QZ.round.length,r=QZ.ok/n,cats={};
@@ -277,7 +288,7 @@ function quizEnd(){
    '<div class="qcard"><div class="qtag">BY TOPIC</div>'+rows+(top?'<div class="ds" style="margin-top:10px">Best topic this test: <b style="color:#8ad98f">'+esc(top.c)+'</b> ('+cats[top.c].ok+'/'+cats[top.c].total+')</div>':'')+'</div>'+
    '<button class="more" id="qa" style="background:#8ad98f;color:#003918">Take another test</button><button class="more" onclick="quizMenu()">Change topic / time</button>';
   document.getElementById('qa').onclick=quizStart;
-  if(r>=.7)leaves(40);
+  if(r>=.7)document.querySelector('.qcard').classList.add('cele');
 }
 var JOBS=[],JF='All',JLOAD=false;
 var JKEY={All:'',Kerala:'kerala',Central:'central|union|upsc|ssc|ibps|iit|nta|isro|drdo|icar|asrb|aiims',Railway:'railway|rrb|rrc|metro',Defence:'army|navy|air force|defence|crpf|bsf|cisf|itbp|police|agniveer',
