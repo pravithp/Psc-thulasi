@@ -38,7 +38,7 @@ public class MainActivity extends Activity {
     private static final String START_URL = "file:///android_asset/home.html";
     private static final String DESKTOP_UA =
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
-    private static final int BG = Color.parseColor("#F3F4F1");
+    private static final int BG = Color.parseColor("#F4F7F5");
     private static final int NAV_IDLE = Color.parseColor("#C1C9BE");
     private static final int NAV_ACTIVE = Color.parseColor("#8AD98F");
 
@@ -199,7 +199,7 @@ public class MainActivity extends Activity {
         pill.animate().cancel();
         bubble.animate().cancel();
         swipe.setEnabled(!home);
-        gear.setVisibility(home ? View.VISIBLE : View.GONE);
+        gear.setVisibility(View.GONE);
         bubble.setAlpha(0f);
         bubble.setVisibility(View.INVISIBLE);
         if (home) {
