@@ -35,6 +35,11 @@ button.row:active{background:#1d2824}
 .del:active{background:#2a1a1a}
 .empty{color:var(--mute);text-align:center;padding:40px 10px}
 .view{display:none}.view.on{display:block}
+button{touch-action:manipulation;cursor:pointer}
+button:focus-visible{outline:3px solid #8ad98f;outline-offset:2px}
+.seg button{min-height:44px;min-width:44px}
+.s{font-size:13px}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}}
 </style></head><body>
 
 <div class="view on" id="v-main">

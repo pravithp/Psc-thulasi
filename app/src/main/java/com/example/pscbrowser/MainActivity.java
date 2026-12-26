@@ -84,6 +84,8 @@ public class MainActivity extends Activity {
         LinearLayout item = new LinearLayout(this);
         item.setOrientation(LinearLayout.VERTICAL);
         item.setGravity(Gravity.CENTER);
+        item.setContentDescription(label);
+        item.setClickable(true);
         ImageView iv = new ImageView(this);
         iv.setImageResource(icon);
         iv.setColorFilter(NAV_IDLE, PorterDuff.Mode.SRC_IN);
@@ -321,6 +323,7 @@ public class MainActivity extends Activity {
         // Home page: one settings icon at the top
         gear = new ImageView(this);
         gear.setImageResource(R.drawable.ic_settings);
+        gear.setContentDescription("Settings");
         gear.setColorFilter(NAV_IDLE, PorterDuff.Mode.SRC_IN);
         gear.setPadding(dp(11), dp(11), dp(11), dp(11));
         gear.setBackground(glass(22));
@@ -777,6 +780,7 @@ public class MainActivity extends Activity {
         boolean on = u != null && !u.startsWith("file:") && bookmarkIndex(u) >= 0;
         starIcon.setImageResource(on ? R.drawable.ic_star_filled : R.drawable.ic_star);
         starIcon.setColorFilter(on ? Color.parseColor("#FFC857") : NAV_IDLE, PorterDuff.Mode.SRC_IN);
+        navStar.setContentDescription(on ? "Remove bookmark" : "Bookmark this page");
     }
 
     private void toggleBookmark() {
@@ -1228,6 +1232,7 @@ public class MainActivity extends Activity {
         pointer.setVisibility(pointerOn && !onHome ? View.VISIBLE : View.GONE);
         modeIcon.setImageResource(pointerOn ? R.drawable.ic_mouse : R.drawable.ic_touch);
         modeLabel.setText(pointerOn ? "Pointer" : "Touch");
+        navMode.setContentDescription(pointerOn ? "Pointer on. Tap to turn off" : "Pointer off. Tap to turn on");
         setNavActive(navMode, modeIcon, modeLabel, pointerOn);
     }
 
