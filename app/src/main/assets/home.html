@@ -3,6 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Home</title>
+<script>(function(){var t="";try{t=PscApp.getTheme()}catch(e){}if(!t)t=(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";document.documentElement.setAttribute("data-theme",t)})()</script>
 <script src="facts.js"></script>
 <style>
 @font-face{font-family:NotoMl;font-weight:400;src:url(fonts/ml-400.woff2) format('woff2');unicode-range:U+0D00-0D7F,U+200C-200D,U+25CC;font-display:swap}
@@ -330,6 +331,77 @@ input{height:48px;padding:0 18px;box-shadow:var(--sh);border:1px solid #edf1ee}
 .mrow.cur .mn{background:var(--g2);color:#fff}
 .sc .pb{margin-top:12px}
 #pe{width:100%;height:48px;padding:0 14px;border:1px solid #e1e7e2;background:#fff;font:inherit}
+
+/* ===== v2 additions ===== */
+.job{animation:none}.job.n{animation:up .35s both}
+.job.sk{animation:none}
+.upd{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--g2);margin-right:7px;animation:sk 1s ease-in-out infinite}
+.sc>svg{display:block;width:100%;height:auto;overflow:visible;margin-top:8px}
+.thm{margin-left:auto;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:var(--text);display:grid;place-items:center;box-shadow:var(--sh)}
+.tk{display:flex;align-items:center;gap:12px;padding:4px 0;min-height:56px}
+.tk .cb{background:none;padding:0;flex:none}
+.tk .cb{width:30px;height:30px;border-radius:50%;border:2px solid #cfd8d1;display:grid;place-items:center;color:#fff}
+.tk.on .cb{background:var(--g2);border-color:var(--g2)}
+.tk em{font-style:normal}.tk svg{color:var(--mute);flex:none}
+.rk{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid #edf1ee}.rk:first-child{border:0}
+.rk b{display:block;font-size:15px}.rk small{font-size:12px;color:var(--mute)}
+.rk.lock .bdg{filter:grayscale(1);opacity:.45}.rk.done,.rk.cur{color:var(--g)}.rk.cur b,.rk.done b{color:var(--text)}
+.rk.cur{background:var(--tint);margin:0 -16px;padding:12px 16px;border-radius:16px;border:0}
+.xl{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid #edf1ee;font-size:14px}.xl:first-child{border:0}.xl>span:first-child{flex:1}.xl b{color:var(--g)}
+.mn2{width:24px;height:24px;border-radius:50%;background:var(--soft);color:var(--g);display:grid!important;place-items:center;font-size:12px;font-weight:800;flex:none!important}
+/* trophy + rays */
+.rays{position:relative;display:flex;justify-content:center;align-items:center;min-height:120px}
+.rays::before{content:"";position:absolute;width:210px;height:210px;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(250,204,21,.38) 0 10deg,transparent 10deg 30deg);-webkit-mask:radial-gradient(circle,#000 18%,transparent 68%);mask:radial-gradient(circle,#000 18%,transparent 68%);animation:spin 9s linear infinite}
+.rays.sm::before{width:170px;height:170px;background:repeating-conic-gradient(from 0deg,rgba(74,222,128,.32) 0 10deg,transparent 10deg 30deg)}
+.rays>*{position:relative}
+.trs{animation:trin .9s cubic-bezier(.34,1.56,.64,1) both;filter:drop-shadow(0 8px 14px rgba(217,119,6,.35))}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes trin{0%{opacity:0;transform:translateY(40px) scale(.3) rotate(-12deg)}60%{opacity:1;transform:translateY(-6px) scale(1.12) rotate(3deg)}100%{transform:none}}
+.st{position:absolute;width:14px;height:14px;background:#facc15;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);opacity:0;animation:tw 1.8s ease-in-out infinite}
+.s1{left:calc(50% - 74px);top:14px}.s2{left:calc(50% + 62px);top:26px;animation-delay:.5s;width:11px;height:11px}.s3{left:calc(50% - 62px);top:84px;animation-delay:1s;width:10px;height:10px}.s4{left:calc(50% + 70px);top:86px;animation-delay:1.4s}
+@keyframes tw{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(1)}}
+.qbig .rays{min-height:130px}
+/* ===== dark mode ===== */
+html[data-theme=dark]{color-scheme:dark;--bg:#0f1512;--text:#e8efe9;--mute:#8fa196;--line:#26302a;--soft:#143222;--tint:#10261a;--sh:0 0 0 1px #202b24}
+html[data-theme=dark] body{background:#0f1512!important}
+html[data-theme=dark] .card,html[data-theme=dark] .mini,html[data-theme=dark] .gk,html[data-theme=dark] .plc,html[data-theme=dark] .tile2,html[data-theme=dark] .job,html[data-theme=dark] .opt,html[data-theme=dark] .chip,html[data-theme=dark] .cont,html[data-theme=dark] .row,html[data-theme=dark] .qcard,html[data-theme=dark] .fc,html[data-theme=dark] .thm,html[data-theme=dark] .top .back,html[data-theme=dark] .more,html[data-theme=dark] input,html[data-theme=dark] .tabs{background:#18201b;color:var(--text)}
+html[data-theme=dark] .mini.xp{background:var(--g) repeating-linear-gradient(-45deg,rgba(255,255,255,.1) 0 6px,transparent 6px 12px);color:#fff}
+html[data-theme=dark] .more[style*="background:var(--g)"],html[data-theme=dark] .more[style*="background:#15803d"]{background:#15803d!important;color:#fff!important}
+html[data-theme=dark] .chip.on{background:var(--g2);color:#fff}
+html[data-theme=dark] .sc{background:#18201b}
+html[data-theme=dark] .hero,html[data-theme=dark] .note,html[data-theme=dark] .mh,html[data-theme=dark] .rk.cur{background:#10261a;border-color:#1f4d31}
+html[data-theme=dark] .hero b,html[data-theme=dark] .mh b{color:var(--text)}
+html[data-theme=dark] .tile2.t1{background:#10261a;border-color:#1f4d31}
+html[data-theme=dark] .tile2.t2{background:#2b2410;border-color:#4a3d14}
+html[data-theme=dark] .ti{filter:brightness(.82)}
+html[data-theme=dark] .box{background:#222c26}html[data-theme=dark] .box.g{background:#143222}
+html[data-theme=dark] .pb,html[data-theme=dark] .qbar{background:#2a352e}
+html[data-theme=dark] .wk i{background:#1f3a2b}html[data-theme=dark] .wk .pk i{background:var(--g2)}
+html[data-theme=dark] .tag{background:#143222;color:#4ade80}html[data-theme=dark] .tag.new{background:var(--g);color:#fff}
+html[data-theme=dark] .job .av,html[data-theme=dark] .mn2{background:#143222!important;color:#4ade80}
+html[data-theme=dark] .job .ft,html[data-theme=dark] .tk,html[data-theme=dark] .mrow,html[data-theme=dark] .xl,html[data-theme=dark] .rk,html[data-theme=dark] .item{border-color:#26302a}
+html[data-theme=dark] .gk .hd,html[data-theme=dark] .gk .rd,html[data-theme=dark] .gk .rv b,html[data-theme=dark] .fc .hd,html[data-theme=dark] .stt,html[data-theme=dark] .tp .r em,html[data-theme=dark] .xl b,html[data-theme=dark] .mrow,html[data-theme=dark] .rk.done,html[data-theme=dark] .rk.cur,html[data-theme=dark] .box.g b,html[data-theme=dark] .qtag{color:#4ade80}
+html[data-theme=dark] .mrow b,html[data-theme=dark] .rk.cur b,html[data-theme=dark] .rk.done b{color:var(--text)}
+html[data-theme=dark] .fc .tg{background:#143222;color:#4ade80}
+html[data-theme=dark] .gk .rv,html[data-theme=dark] .fc .lk,html[data-theme=dark] .fc .nx{background:#222c26;color:var(--mute)}
+html[data-theme=dark] .fc .nx{color:var(--text)}
+html[data-theme=dark] .gk .rv.open{background:#143222;color:#bbf7d0}
+html[data-theme=dark] .fc .lk.on{background:#3a1f26;color:#fb7185}
+html[data-theme=dark] .wkr b,html[data-theme=dark] .mrow .mn{background:#222c26}html[data-theme=dark] .wkr .on b,html[data-theme=dark] .mrow.cur .mn{background:var(--g2)}
+html[data-theme=dark] .opt.ok{background:var(--g);color:#fff}
+html[data-theme=dark] .opt.bad{background:#3a1f1d;color:#fecaca;border-color:#7f2a24}
+html[data-theme=dark] .opt em{background:#222c26}
+html[data-theme=dark] .qcard.st[style*="1b4d2b"]{background:#143222!important;color:#bbf7d0!important}
+html[data-theme=dark] .qcard.st[style*="5c2a2a"]{background:#3a1f1d!important;color:#fecaca!important}
+html[data-theme=dark] .qcard.st[style*="5a4300"]{background:#3a2e0d!important;color:#fde68a!important}
+html[data-theme=dark] #nav{background:#1a231e;box-shadow:0 0 0 1px #26302a,0 14px 30px -8px rgba(0,0,0,.6)}
+html[data-theme=dark] .clr{background:#143222!important;color:#4ade80!important}
+html[data-theme=dark] #pe{background:#18201b;color:var(--text);border-color:#2a352e}
+html[data-theme=dark] .fo{background:rgba(0,0,0,.7)}
+html[data-theme=dark] .tk .cb{border-color:#3a463f}
+html[data-theme=dark] .ap{box-shadow:none}
+html[data-theme=dark] input{border:1px solid #2a352e}
+html[data-theme=dark] .sk .av,html[data-theme=dark] .skl{background:#26302a}
 </style></head><body>
 <div id="app"></div><nav id="nav" aria-label="Main"></nav>
 <script>
@@ -345,6 +417,10 @@ settings:'<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 
 chart:'<path d="M3 3v18h18"/><path d="M7 16V9M12 16V5M17 16v-4"/>',
 heart:'<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
 plan:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/>',
+moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+chev:'<path d="m9 18 6-6-6-6"/>',
+lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
 home:'<path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/>',
 star:'<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>',
 bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
@@ -403,10 +479,13 @@ function bumpHist(ok){var h=hist(),k=dayKey(),x=h[k]||{n:0,ok:0};x.n++;if(ok)x.o
 function winStats(days,off){var h=hist(),n=0,ok=0,pts=[];for(var i=days-1;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i-off);var x=h[dayKey(d)];if(x){n+=x.n;ok+=x.ok;pts.push(x.ok/x.n)}else pts.push(null)}return{n:n,ok:ok,pts:pts}}
 function xpGet(){return ls('qxp',(ls('qstats',{ok:0}).ok||0)*10)}
 function addXP(n){var before=lvInfo().i;lsSet('qxp',xpGet()+n);var after=lvInfo().i;if(after>before)celeQ({k:'tier',i:after})}
-function sparkSvg(pts){var W=300,H=64,n=pts.length,p=[];pts.forEach(function(v,i){if(v!==null)p.push([n>1?i*W/(n-1):W/2,H-6-v*(H-14)])});
- if(p.length<2)return '';
- var d=p.map(function(a,i){return(i?'L':'M')+a[0].toFixed(1)+' '+a[1].toFixed(1)}).join(' ');
- return '<svg viewBox="0 0 300 64" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4ade80" stop-opacity=".35"/><stop offset="1" stop-color="#4ade80" stop-opacity="0"/></linearGradient></defs><path d="'+d+' L'+p[p.length-1][0].toFixed(1)+' 64 L'+p[0][0].toFixed(1)+' 64Z" fill="url(#sg)"/><path d="'+d+'" fill="none" stroke="#4ade80" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>'}
+function sparkSvg(pts){var W=300,H=62,n=pts.length,p=[];pts.forEach(function(v,i){if(v!==null)p.push([n>1?i*W/(n-1):W/2,H-8-v*(H-20)])});
+ if(!p.length)return '';
+ if(p[0][0]>0)p.unshift([0,p[0][1]]);if(p[p.length-1][0]<W)p.push([W,p[p.length-1][1]]);
+ var d='M'+p[0][0].toFixed(1)+','+p[0][1].toFixed(1);
+ for(var i=1;i<p.length;i++){var a=p[i-1],b=p[i],mx=(a[0]+b[0])/2;d+=' C'+mx.toFixed(1)+','+a[1].toFixed(1)+' '+mx.toFixed(1)+','+b[1].toFixed(1)+' '+b[0].toFixed(1)+','+b[1].toFixed(1)}
+ var e=p[p.length-1];
+ return '<svg viewBox="0 0 300 62" aria-hidden="true"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22C55E" stop-opacity=".35"/><stop offset="1" stop-color="#22C55E" stop-opacity="0"/></linearGradient></defs><path d="'+d+' L300,62 L0,62Z" fill="url(#sg)"/><path d="'+d+'" fill="none" stroke="#22C55E" stroke-width="2.5" stroke-linecap="round"/><circle cx="'+e[0].toFixed(1)+'" cy="'+e[1].toFixed(1)+'" r="4" fill="#fff" stroke="#22C55E" stroke-width="2.5"/></svg>'}
 window.SR=7;
 function scoreHtml(){var r=SR,a=winStats(r,0),b=winStats(r,r),st=ls('qstats',{total:0}),td=todayInfo(),sk=shownStreak(td),xi=xpGet();
  var acc=a.n?Math.round(a.ok/a.n*100):null,pa=b.n?b.ok/b.n*100:null,dl='';
@@ -414,7 +493,7 @@ function scoreHtml(){var r=SR,a=winStats(r,0),b=winStats(r,r),st=ls('qstats',{to
  return '<div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="t">Study score · '+r+' days</div><div class="big">'+(acc===null?'--':acc+'%')+dl+'</div></div>'+
   '<div class="rg"><button class="'+(r===7?'on':'')+'" onclick="SR=7;scoreDraw()">7d</button><button class="'+(r===30?'on':'')+'" onclick="SR=30;scoreDraw()">30d</button></div></div>'+
   (a.n?sparkSvg(a.pts):'<div class="em">Answer a few mock test questions to see your score here.</div>')+
-  '<div class="ft"><span style="display:flex;align-items:center;gap:6px">'+badge(lvInfo().i,20)+'<b class="lvn">'+lvInfo().name+'</b>'+(sk?' · '+ic('flame',13)+' '+sk+(sk===1?' day streak':' day streak'):'')+'</span><span class="pl">'+a.n+' Qs</span></div>'}
+  '<div class="ft"><a href="#c=ranks" aria-label="Open ranks" style="display:flex;align-items:center;gap:6px;min-height:36px">'+badge(lvInfo().i,20)+'<b class="lvn">'+lvInfo().name+'</b>'+(sk?' · '+ic('flame',13)+' '+sk+(sk===1?' day streak':' day streak'):'')+'</a><span class="pl">'+a.n+' Qs</span></div>'}
 function scoreDraw(){var e=document.getElementById('sc');if(e)e.innerHTML=scoreHtml();var x=document.getElementById('xpc');if(x)x.innerHTML=xpHtml()}
 function xpHtml(){var L=lvInfo();return '<div class="l">Rank</div><div class="v" style="font-size:22px;line-height:1.3;display:flex;align-items:center;gap:8px">'+badge(L.i,30)+L.name+'</div><div class="pb"><i style="width:'+L.pct+'%"></i></div><div class="s">'+L.xp+' XP'+(L.next?' · '+L.left+' to '+L.next:' · top rank')+'</div>'}
 var TIERS=[{n:'Bronze',min:0,a:'#e0a76a',b:'#8c5a2b'},{n:'Silver',min:300,a:'#e2e8f0',b:'#8a99ad'},{n:'Gold',min:800,a:'#fde047',b:'#d97706'},{n:'Platinum',min:1500,a:'#67e8f9',b:'#0e7490'},{n:'Diamond',min:2500,a:'#93c5fd',b:'#4f46e5'},{n:'Master',min:4000,a:'#d8b4fe',b:'#7e22ce'},{n:'Grandmaster',min:6000,a:'#fda4af',b:'#be123c'},{n:'Legend',min:10000,a:'#fde047',b:'#14532d'}];
@@ -425,7 +504,7 @@ window.CQ=[];
 function celeQ(x){CQ.push(x)}
 function celeFlush(){if(document.getElementById('fo')||!CQ.length)return;var x=CQ.shift();
  var o=document.createElement('div');o.className='fo';o.id='fo';o.onclick=function(e){if(e.target===o)celeClose()};var h='';
- if(x.k==='tier'){h='<div class="fc cel" role="dialog" aria-modal="true"><div class="bgbig">'+badge(x.i,110)+'</div><div class="cn">'+TIERS[x.i].n+'</div><div class="cs">New rank reached</div><button class="cl" onclick="celeClose()">Continue</button></div>'}
+ if(x.k==='tier'){h='<div class="fc cel" role="dialog" aria-modal="true"><div class="rays"><div class="bgbig">'+badge(x.i,110)+'</div></div><div class="cn">'+TIERS[x.i].n+'</div><div class="cs">New rank reached</div><button class="cl" onclick="celeClose()">Continue</button></div>'}
  else{var sk=shownStreak(todayInfo()),H=hist(),dn=['S','M','T','W','T','F','S'],wk='',now=new Date();
   for(var d=0;d<7;d++){var dt=new Date();dt.setDate(now.getDate()-now.getDay()+d);var k=dayKey(dt),on=(H[k]&&H[k].n>0)||(k===dayKey()),fut=dt>now&&k!==dayKey();wk+='<div class="'+(on?'on':fut?'fut':'')+'"><b>'+(on?ic('check',14):'')+'</b>'+dn[d]+'</div>'}
   h='<div class="fc cel" role="dialog" aria-modal="true"><div class="flm">'+ic('flame',64)+'</div><div class="cn">'+sk+'</div><div class="cs">day streak</div><div class="wkr">'+wk+'</div><div class="cm">Daily goal complete. Come back tomorrow to keep it going.</div><button class="cl" onclick="celeClose()">Continue</button></div>'}
@@ -467,7 +546,7 @@ function planView(){var p=plan(),w=planWk(p),t=planTopics(w),dn=p.d[dayKey()]||[
  var h='<div class="top"><button class="back" aria-label="Back" onclick="history.back()">‹</button><div><h1>Study plan</h1><small>LDC 2027 · 2 hours a day</small></div></div>'+
   '<div class="sc"><div class="t">'+(left===null?'Week '+w+' of 26':'Week '+w+' of 26 · '+PM[mi][0])+'</div><div class="big">'+big+'</div><div class="pb" style="background:#1b2621"><i style="width:'+(w/26*100)+'%;background:#4ade80"></i></div><div class="ft"><span>'+PM[mi][0]+'</span><span class="pl">Today '+n+'/5</span></div></div>'+
   '<div class="card" style="margin-top:12px"><div class="stt"><span>TODAY</span><span style="color:var(--mute)">'+(PT.reduce(function(a,x){return a+x[1]},0))+' min</span></div>'+
-  PT.map(function(x,i){return '<button class="tk'+(dn[i]?' on':'')+'" onclick="planTick('+i+')" aria-pressed="'+(dn[i]?'true':'false')+'"><span class="cb">'+(dn[i]?ic('check',15):'')+'</span><span style="flex:1"><b>'+x[0]+'</b><small>'+esc(t[i])+'</small></span><em>'+x[1]+' min</em></button>'}).join('')+'</div>'+
+  PT.map(function(x,i){return '<div class="tk'+(dn[i]?' on':'')+'"><button class="cb" onclick="planTick('+i+')" aria-label="Mark done" aria-pressed="'+(dn[i]?'true':'false')+'">'+(dn[i]?ic('check',15):'')+'</button><a href="#c=topic-'+w+'-'+i+'" style="flex:1;display:flex;align-items:center;gap:8px;color:inherit;min-height:44px"><span style="flex:1"><b>'+x[0]+'</b><small>'+esc(t[i])+'</small></span><em>'+x[1]+' min</em>'+ic('chev',16)+'</a></div>'}).join('')+'</div>'+
   (dow===6?'<div class="card note"><b>Saturday: revision</b><span>Revise this week, then take a mock test.</span><a class="more" href="#c=quiz" style="margin-top:10px;background:var(--g);color:#fff">Start mock test</a></div>':dow===0?'<div class="card note"><b>Sunday: full practice</b><span>Do a timed mock test and note down every mistake.</span><a class="more" href="#c=quiz" style="margin-top:10px;background:var(--g);color:#fff">Start mock test</a></div>':'')+
   '<div class="sec">Roadmap</div><div class="card" style="padding:6px 16px">'+PM.map(function(m,i){return '<div class="mrow'+(i===mi?' cur':'')+'"><span class="mn">'+(i+1)+'</span><div style="flex:1"><b>'+m[0]+'</b><small>Weeks '+m[1]+' to '+m[2]+'</small></div>'+(i<mi?ic('check',18):'')+'</div>'}).join('')+'</div>'+
   '<div class="sec">Exam date</div><div class="card"><div class="ds" style="margin-bottom:8px">Set your exam date to see the days left.</div><input type="date" id="pe" value="'+esc(p.e||'')+'" onchange="planExam(this.value)" style="border-radius:14px"><button class="clr" style="margin-top:12px;min-height:44px;padding:0 16px;background:#fbe9e7;color:#b3261e" onclick="if(confirm(\'Restart the plan from today?\')){lsSet(\'qplan\',null);planView()}">Restart plan</button></div>';
@@ -476,6 +555,42 @@ function planExam(v){var p=plan();p.e=v;lsSet('qplan',p);planView()}
 function planTick(i){var p=plan(),k=dayKey(),d=p.d[k]||(p.d[k]=[0,0,0,0,0]);d[i]=d[i]?0:1;p.g=p.g||{};
  var all=d.every(function(x){return x});if(all&&!p.g[k]){p.g[k]=1;addXP(30)}
  lsSet('qplan',p);var sy=window.scrollY;planView();window.scrollTo(0,sy);if(all)setTimeout(celeFlush,300)}
+
+function themeToggle(){var d=document.documentElement,n=d.getAttribute('data-theme')==='dark'?'light':'dark';d.setAttribute('data-theme',n);try{PscApp.setTheme(n)}catch(e){}var b=document.querySelector('.thm');if(b)b.innerHTML=ic(n==='dark'?'sun':'moon',20)}
+
+function rankView(){var L=lvInfo(),h='<div class="top"><button class="back" aria-label="Back" onclick="history.back()">‹</button><div><h1>Ranks</h1><small>Earn XP to climb</small></div></div>'+
+ '<div class="sc" style="text-align:center;padding:24px 18px"><div class="rays sm"><div class="bgbig">'+badge(L.i,96)+'</div></div><div class="big" style="justify-content:center;margin-top:10px">'+L.name+'</div><div class="t" style="margin-top:4px">'+L.xp+' XP</div><div class="pb" style="background:#1b2621"><i style="width:'+L.pct+'%;background:#4ade80"></i></div><div class="t" style="margin-top:8px">'+(L.next?L.left+' XP to '+L.next:'Top rank reached')+'</div></div>'+
+ '<div class="sec">All ranks</div><div class="card" style="padding:6px 16px">'+TIERS.map(function(t,i){var st=i<L.i?'done':i===L.i?'cur':'lock';return '<div class="rk '+st+'">'+badge(i,40)+'<div style="flex:1"><b>'+t.n+'</b><small>'+t.min+' XP'+(i===L.i?' · you are here':'')+'</small></div>'+(st==='done'?ic('check',18):st==='lock'?ic('lock',16):'')+'</div>'}).join('')+'</div>'+
+ '<div class="sec">How to earn XP</div><div class="card"><div class="xl"><span>Correct answer in a mock test</span><b>+10</b></div><div class="xl"><span>Read the daily fact</span><b>+10</b></div><div class="xl"><span>Finish all 5 study plan tasks</span><b>+30</b></div></div>';
+ document.getElementById('app').innerHTML=h}
+var TOP={1:['1857-ലെ കലാപം','ഇന്ത്യൻ നാഷണൽ കോൺഗ്രസ് രൂപീകരണം','ബംഗാൾ വിഭജനം, സ്വദേശി പ്രസ്ഥാനം','നിസ്സഹകരണം, ദണ്ഡിയാത്ര, ക്വിറ്റ് ഇന്ത്യാ സമരം','ദേശീയ നേതാക്കളും ഗാന്ധിജിയും','സ്വാതന്ത്ര്യ ലബ്ധി, വിഭജനം'],
+2:['കേരള നവോത്ഥാന നായകർ','ശ്രീനാരായണഗുരു, അയ്യങ്കാളി, ചട്ടമ്പിസ്വാമികൾ','വൈക്കം, ഗുരുവായൂർ സത്യാഗ്രഹങ്ങൾ','ക്ഷേത്രപ്രവേശന വിളംബരം','തിരുവിതാംകൂർ, കൊച്ചി ഭരണാധികാരികൾ','കേരളത്തിലെ കലാപങ്ങളും മെമ്മോറിയലുകളും'],
+3:['ഇന്ത്യയിലെ പ്രധാന നദികൾ','മലകൾ, ചുരങ്ങൾ, കൊടുമുടികൾ','മണ്ണിനങ്ങൾ, ധാതുക്കൾ','കാലാവസ്ഥ, കാറ്റ്, അന്തരീക്ഷം'],
+4:['കേരളത്തിലെ നദികൾ','ജില്ലകളും അവയുടെ പ്രത്യേകതകളും','ദേശീയോദ്യാനങ്ങൾ, വന്യജീവി സങ്കേതങ്ങൾ','കായലുകൾ, തീരപ്രദേശം'],
+5:['ആമുഖം','മൗലികാവകാശങ്ങൾ','നിർദ്ദേശക തത്വങ്ങൾ','മൗലിക കടമകൾ','ഭരണഘടനാ ഭേദഗതികൾ'],
+6:['രാഷ്ട്രപതി, ഉപരാഷ്ട്രപതി','ഗവർണർ','പാർലമെന്റ്: ലോക്സഭ, രാജ്യസഭ','പ്രധാനമന്ത്രി, മന്ത്രിസഭ'],
+7:['സുപ്രീം കോടതി','ഹൈക്കോടതി','പ്രധാന അനുച്ഛേദങ്ങൾ','പട്ടികകൾ','ഭരണഘടനാ സ്ഥാപനങ്ങൾ'],
+8:['വിവരാവകാശ നിയമം','മനുഷ്യാവകാശ കമ്മീഷൻ','ഉപഭോക്തൃ സംരക്ഷണ നിയമം','POCSO, ഗാർഹിക പീഡന നിരോധന നിയമം','SC/ST കമ്മീഷൻ, വനിതാ കമ്മീഷൻ'],
+9:['രോഗങ്ങളും രോഗകാരികളും','രക്തം, ഹൃദയം','ജീവകങ്ങളും അപര്യാപ്തതാ രോഗങ്ങളും','കേരള ആരോഗ്യ പദ്ധതികൾ'],
+10:['കോശം','ജനിതകം','ഹോർമോണുകൾ','നാഡീവ്യവസ്ഥ'],
+11:['പ്രകാശം: ദർപ്പണം, ലെൻസ്','വൈദ്യുതി, കാന്തികത','താപം, താപനില','ഊർജ്ജം','ശബ്ദം, മർദ്ദം, ബഹിരാകാശം, ISRO'],
+12:['ലോഹങ്ങളും അയിരുകളും','വാതകങ്ങൾ','മൂലകങ്ങൾ, ആവർത്തന പട്ടിക','ആസിഡ്, ബേസ്, pH','ആറ്റം, ഐസോടോപ്പ്'],
+13:['RBI, ബാങ്കിംഗ്','നികുതി, GST, ബജറ്റ്','പഞ്ചവത്സര പദ്ധതികൾ','നീതി ആയോഗ്, 1991 പരിഷ്കാരങ്ങൾ','ഹരിത, ധവള വിപ്ലവം'],
+14:['ഇന്റർനെറ്റ്, നെറ്റ്‌വർക്ക്','മെമ്മറി, ഹാർഡ്‌വെയർ','സോഫ്റ്റ്‌വെയർ, OS','സൈബർ കുറ്റകൃത്യങ്ങൾ, IT നിയമം','ഓഫീസ് സോഫ്റ്റ്‌വെയർ'],
+15:['കൃതികളും എഴുത്തുകാരും','സാഹിത്യ പുരസ്കാരങ്ങൾ','തൂലികാനാമങ്ങൾ','കായികം','സിനിമ'],
+16:['കേരള കലകൾ','സിനിമ, മെമ്മോറിയലുകൾ','കലാരൂപങ്ങളും അവയുടെ പ്രത്യേകതകളും']};
+var TCAT=['ചരിത്രം','കേരളം','ഭൂമിശാസ്ത്രം','ഭൂമിശാസ്ത്രം','ഭരണഘടന','ഭരണഘടന','ഭരണഘടന','ഭരണഘടന','ശാസ്ത്രം','ശാസ്ത്രം','ശാസ്ത്രം','ശാസ്ത്രം','ജനറൽ','കമ്പ്യൂട്ടർ','ജനറൽ','കേരളം'];
+var TIPS={m:['ഈ തരത്തിലെ സൂത്രവാക്യങ്ങൾ എഴുതി പഠിക്കുക','5 ഉദാഹരണങ്ങൾ നോക്കി ചെയ്യുക','10 ചോദ്യം സമയം വെച്ച് ചെയ്യുക','തെറ്റിയവ നോട്ടിൽ എഴുതുക'],e:['നിയമങ്ങൾ ഒരു തവണ വായിക്കുക','ഉദാഹരണ വാക്യങ്ങൾ എഴുതി നോക്കുക','10 വാക്യം പരിശീലിക്കുക','തെറ്റിയവ നോട്ടിൽ എഴുതുക'],l:['വ്യാകരണ നിയമം വായിക്കുക','ഉദാഹരണങ്ങൾ എഴുതി പഠിക്കുക','10 ചോദ്യം പരിശീലിക്കുക','തെറ്റിയവ നോട്ടിൽ എഴുതുക'],c:['സംസ്ഥാന, ദേശീയ, അന്തർദേശീയ വാർത്തകൾ','പുരസ്കാരങ്ങൾ, നിയമനങ്ങൾ','കായികം, ശാസ്ത്രം','ദിവസവും 5 മിനിറ്റ് മതി']};
+function topicView(w,i){var t=planTopics(w)[i],bul,cat,fx='';
+ if(i===0){if(w<=16){bul=TOP[w];cat=TCAT[w-1]}else{bul=['ഇതുവരെ പഠിച്ച എല്ലാ GK വിഷയങ്ങളും','തെറ്റിയ മോക്ക് ടെസ്റ്റ് ചോദ്യങ്ങൾ വീണ്ടും നോക്കുക'];cat='All'}}
+ else if(i===1){bul=TIPS.m;cat='മാത്സ്'}else if(i===2){bul=TIPS.e;cat='English'}else if(i===3){bul=TIPS.l;cat='മലയാളം'}else{bul=TIPS.c;cat='ജനറൽ'}
+ var all=facts().filter(function(f){return f.tag===cat}).slice(0,4);
+ if(all.length)fx='<div class="sec">Quick facts</div><div class="card">'+all.map(function(f){return '<div class="xl" style="display:block;font-size:14px;line-height:1.5">'+esc(f.text)+'</div>'}).join('')+'</div>';
+ var n=QZ.all.length?QZ.all:jp('getQuestions'),cnt=n.filter(function(q){return cat==='All'||q.category===cat}).length;
+ document.getElementById('app').innerHTML='<div class="top"><button class="back" aria-label="Back" onclick="history.back()">‹</button><div><h1 style="font-size:18px;line-height:1.3">'+esc(t)+'</h1><small>Week '+w+' · '+PT[i][0]+' · '+PT[i][1]+' min</small></div></div>'+
+  '<div class="card"><div class="stt"><span>WHAT TO STUDY</span></div>'+bul.map(function(b,k){return '<div class="xl"><span class="mn2">'+(k+1)+'</span><span style="flex:1">'+esc(b)+'</span></div>'}).join('')+'</div>'+fx+
+  '<button class="more" style="background:var(--g);color:#fff;margin-top:14px" onclick="QZ.cat=\''+cat.replace(/'/g,"\\'")+'\';location.hash=\'c=quiz\'">Practice '+(cat==='All'?'all topics':esc(cat))+(cnt?' ('+cnt+' questions)':'')+'</button>'}
+function trophyHtml(sz){return '<div class="rays"><svg class="trs" width="'+sz+'" height="'+sz+'" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="tg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde047"/><stop offset="1" stop-color="#d97706"/></linearGradient></defs><path d="M18 8h28v14c0 8-6 14-14 14S18 30 18 22z" fill="url(#tg)"/><path d="M18 12H9c0 8 3 13 10 14M46 12h9c0 8-3 13-10 14" fill="none" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/><rect x="29" y="36" width="6" height="9" fill="#d97706"/><path d="M20 54c0-5 5-9 12-9s12 4 12 9z" fill="url(#tg)"/><rect x="18" y="52" width="28" height="5" rx="2" fill="#b45309"/><path d="M23 12v10c0 4 2 7 5 9" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2.5" stroke-linecap="round"/></svg><i class="st s1"></i><i class="st s2"></i><i class="st s3"></i><i class="st s4"></i></div>'}
 var QZ={all:[],cat:'All',round:[],i:0,ok:0,bad:0,miss:0,streak:0,locked:false,log:[],tm:null,sec:20};
 function ls(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
@@ -572,7 +687,7 @@ function quizEnd(){
   var top=null;Object.keys(cats).forEach(function(c){var q=cats[c].ok/cats[c].total;if(!top||q>top.r||(q===top.r&&cats[c].total>cats[top.c].total))top={c:c,r:q}});
   var rows=Object.keys(cats).map(function(c){var x=cats[c];return '<div style="display:flex;align-items:center;gap:10px;margin:9px 0;font-size:13.5px"><span style="width:96px;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(c)+'</span><div class="qbar" style="flex:1;margin:0"><i style="width:'+(x.ok/x.total*100)+'%"></i></div><span style="width:34px;text-align:right;color:var(--mute)">'+x.ok+'/'+x.total+'</span></div>'}).join('');
   document.getElementById('app').innerHTML='<div class="top"><button class="back" aria-label="Back" onclick="quizMenu()">‹</button><h1>Result</h1></div>'+
-   '<div class="qcard" style="text-align:center;padding:26px 20px"><div class="qbig" style="color:#15803d">'+ic(r>=.8?'trophy':r>=.5?'thumb':'book',52)+'</div><div style="font-size:40px;font-weight:800;margin:6px 0">'+QZ.ok+' / '+n+'</div><div class="ds" style="font-size:15px">'+Math.round(r*100)+'% correct · '+(r>=.8?'അഭിനന്ദനങ്ങൾ!':r>=.5?'നല്ലത്, ഇനിയും മെച്ചപ്പെടുത്താം':'കൂടുതൽ പരിശീലിക്കാം')+'</div></div>'+
+   '<div class="qcard" style="text-align:center;padding:26px 20px"><div class="qbig" style="color:#15803d">'+(r>=.7?trophyHtml(96):ic(r>=.5?'thumb':'book',52))+'</div><div style="font-size:40px;font-weight:800;margin:6px 0">'+QZ.ok+' / '+n+'</div><div class="ds" style="font-size:15px">'+Math.round(r*100)+'% correct · '+(r>=.8?'അഭിനന്ദനങ്ങൾ!':r>=.5?'നല്ലത്, ഇനിയും മെച്ചപ്പെടുത്താം':'കൂടുതൽ പരിശീലിക്കാം')+'</div></div>'+
    '<div style="display:flex;gap:10px;margin-bottom:12px">'+
     '<div class="qcard st" style="background:#1b4d2b;color:#b6f2b9"><b>'+QZ.ok+'</b><span>Correct</span></div>'+
     '<div class="qcard st" style="background:#5c2a2a;color:#ffd8d4"><b>'+QZ.bad+'</b><span>Wrong</span></div>'+
@@ -587,7 +702,7 @@ var JOBS=[],JF='All',JLOAD=false;
 var JKEY={All:'',Kerala:'kerala',Central:'central|union|upsc|ssc|ibps|iit|nta|isro|drdo|icar|asrb|aiims',Railway:'railway|rrb|rrc|metro',Defence:'army|navy|air force|defence|crpf|bsf|cisf|itbp|police|agniveer',
  '10th':'10th|sslc|matric','+2':'\\+2|plus ?two|12th|higher secondary|hsc|intermediate','ITI':'iti|trade','Diploma':'diploma','Graduate':'graduate|degree|officer|assistant|clerk|engineer'};
 var JSHOW=10,JCOL=['#15803d','#7fb8ff','#ffc857','#ff9bd2','#c7a6ff','#7fe0c3','#ffb58a'];
-function jobHtml(j,i){
+function jobHtml(j,i,anim){
   var t=j.t,m=t.match(/^(.*?)\s*[-–:]?\s*(?:Recruitment|Notification|Vacanc|Jobs?\b)/i);
   var org=(m&&m[1]&&m[1].length>2)?m[1]:t.split(/[:\-–|]/)[0].trim();
   var rest=t.slice(org.length).replace(/^[\s:\-–|]+/,'');
@@ -599,33 +714,43 @@ function jobHtml(j,i){
   if(age<=3)tags='<span class="tag new">NEW</span>'+tags;
   if(j.d){var dd=new Date(j.d);tags+='<span class="tag dt">'+dd.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][dd.getMonth()]+'</span>'}
   var posted=j.d?'Posted '+new Date(j.d).getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][new Date(j.d).getMonth()]:'';
-  return '<a class="job" style="animation-delay:'+((i%10)*60)+'ms" href="'+esc(j.u)+'"><div class="h"><div class="av">'+esc(ini)+'</div><div style="min-width:0"><div class="jt">'+esc(org)+'</div>'+(rest?'<div class="jd">'+esc(rest)+'</div>':'')+'</div></div><div class="tags">'+tags+'</div><div class="ft"><span>'+posted+'</span><button class="ap" data-u="'+esc(j.u)+'" onclick="event.preventDefault();event.stopPropagation();applyBtn(this)">Apply ›</button></div></a>';
+  return '<a class="job'+(anim?' n':'')+'"'+(anim?' style="animation-delay:'+(Math.min(i,8)*50)+'ms"':'')+' href="'+esc(j.u)+'"><div class="h"><div class="av">'+esc(ini)+'</div><div style="min-width:0"><div class="jt">'+esc(org)+'</div>'+(rest?'<div class="jd">'+esc(rest)+'</div>':'')+'</div></div><div class="tags">'+tags+'</div><div class="ft"><span>'+posted+'</span><button class="ap" data-u="'+esc(j.u)+'" onclick="event.preventDefault();event.stopPropagation();applyBtn(this)">Apply ›</button></div></a>';
 }
 function applyBtn(b){try{PscApp.applyJob(b.dataset.u)}catch(e){}}
+var JDRAWN=[];
 function jobsList(reset){
-  if(reset)JSHOW=10;
+  if(reset){JSHOW=10;JDRAWN=[]}
   var re=JKEY[JF]?new RegExp(JKEY[JF],'i'):null;
   var a=JOBS.filter(function(j){return !re||re.test(j.t)});
-  var el=document.getElementById('jl');
-  if(!a.length){el.innerHTML=JOBS.length?'<div class="empty">No posts match this filter</div>':(JLOAD?'<div aria-label="Loading jobs" role="status">'+[1,2,3,4].map(function(){return '<div class="job sk"><div class="av"></div><div style="flex:1"><div class="skl" style="width:55%"></div><div class="skl" style="width:85%"></div><div class="skl" style="width:35%"></div></div></div>'}).join('')+'</div>':'');return}
-  el.innerHTML=a.slice(0,JSHOW).map(jobHtml).join('')+(a.length>JSHOW?'<button class="more" onclick="JSHOW+=10;jobsList()">Show more ('+(a.length-JSHOW)+' left)</button>':'');
+  var el=document.getElementById('jl'),mo=document.getElementById('jm');
+  if(!a.length){JDRAWN=[];mo.innerHTML='';el.innerHTML=JOBS.length?'<div class="empty">No posts match this filter</div>':(JLOAD?'<div aria-label="Loading jobs" role="status">'+[1,2,3,4].map(function(){return '<div class="job sk"><div class="av"></div><div style="flex:1"><div class="skl" style="width:55%"></div><div class="skl" style="width:85%"></div><div class="skl" style="width:35%"></div></div></div>'}).join('')+'</div>':'');return}
+  var vis=a.slice(0,JSHOW),urls=vis.map(function(j){return j.u});
+  var same=JDRAWN.length&&JDRAWN.length<=urls.length&&JDRAWN.every(function(u,i){return u===urls[i]});
+  if(same){
+    if(urls.length>JDRAWN.length){var h=vis.slice(JDRAWN.length).map(function(j,i){return jobHtml(j,i,true)}).join('');el.insertAdjacentHTML('beforeend',h)}
+  }else{
+    var anim=!JDRAWN.length;el.innerHTML=vis.map(function(j,i){return jobHtml(j,i,anim)}).join('')
+  }
+  JDRAWN=urls;
+  mo.innerHTML=a.length>JSHOW?'<button class="more" onclick="JSHOW+=10;jobsList()">Show more ('+(a.length-JSHOW)+' left)</button>':'';
 }
 window.onJobs=function(arr,err){
   var st=document.getElementById('js');if(!st)return;
   JLOAD=false;
-  if(arr){JOBS=arr;st.textContent='';var jn=document.getElementById('jn');if(jn)jn.textContent=arr.length+' posts';jobsList();}
+  if(arr){JOBS=arr;st.textContent='';st.className='ds';var jn=document.getElementById('jn');if(jn)jn.textContent=arr.length+' posts';jobsList();}
+  else if(JOBS.length){st.textContent='Showing your saved list. Could not check for new posts.';st.className='ds'}
   else{st.innerHTML='Could not load jobs ('+esc(err||'')+'). <a href="https://geosialeduland.in/category/latest-jobs/" style="color:#6fcf78">Open the site</a>';}
 };
 function jobsView(app){
   var cache=jp('getJobsCache');if(cache.length)JOBS=cache;JLOAD=true;
   app.innerHTML='<div class="top"><button class="back" aria-label="Back" onclick="history.back()">‹</button><div><h1>Latest jobs</h1><small id="jn">New vacancies</small></div></div><div class="chips" id="jc">'+
    Object.keys(JKEY).map(function(k){return '<div class="chip'+(k===JF?' on':'')+'" data-k="'+k+'">'+k+'</div>'}).join('')+
-   '</div><div class="ds" id="js" style="margin:0 4px 10px">'+(cache.length?'Updating...':'')+'</div><div id="jl"></div>';
-  document.getElementById('jc').onclick=function(e){var k=e.target.dataset&&e.target.dataset.k;if(!k)return;JF=k;JSHOW=10;
+   '</div><div class="ds" id="js" style="margin:0 4px 10px;min-height:18px">'+(cache.length?'<span class="upd"></span>Checking for new posts':'')+'</div><div id="jl"></div><div id="jm"></div>';
+  document.getElementById('jc').onclick=function(e){var k=e.target.dataset&&e.target.dataset.k;if(!k)return;JF=k;JSHOW=10;JDRAWN=[];
     [].forEach.call(document.querySelectorAll('.chip'),function(c){c.classList.toggle('on',c.dataset.k===k)});jobsList(true);};
-  jobsList();
+  JDRAWN=[];jobsList();
   try{PscApp.fetchJobs()}catch(e){window.onJobs(null,'app bridge')}
-  setTimeout(function(){if(JLOAD&&document.getElementById('js'))window.onJobs(JOBS.length?JOBS:null,'timed out')},30000);
+  setTimeout(function(){if(JLOAD&&document.getElementById('js'))window.onJobs(null,'timed out')},20000);
 }
 function render(){
   stopTimer();
@@ -636,6 +761,8 @@ function render(){
     stopTimer();
     if(id==='jobs'){jobsView(app);return}
     if(id==='plan'){planView();return}
+    if(id==='ranks'){rankView();return}
+    var tm=id.match(/^topic-(\d+)-(\d)$/);if(tm){topicView(+tm[1],+tm[2]);return}
     if(id==='quiz'){quizView();return}
     if(id==='recent'){app.innerHTML=listView('Recent',jp('getRecent').map(function(x){return[x.t||x.u,x.u,short(x.u)]}),'#c7a6ff','No sites opened yet','recent');return}
     if(id==='saved'){app.innerHTML=listView('Saved',jp('getBookmarks').map(function(x){return[x.t||x.u,x.u,short(x.u)]}),'#ffd6a5','No bookmarks yet. Tap the star on a site.','bookmarks');return}
@@ -644,12 +771,12 @@ function render(){
   var hr=new Date().getHours(),g=hr<5?'Good night':hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
   var rec=jp('getRecent'),bm=jp('getBookmarks');
   var td=todayInfo(),goal=10;
-  var t='<header><img src="logo.png" alt=""><div><div class="hi">'+g+'</div><h1>PSC Thulasi</h1></div></header>'
+  var t='<header><img src="logo.png" alt=""><div><div class="hi">'+g+'</div><h1>PSC Thulasi</h1></div><button class="thm" onclick="themeToggle()" aria-label="Toggle dark mode">'+ic(document.documentElement.getAttribute('data-theme')==='dark'?'sun':'moon',20)+'</button></header>'
    +'<input id="q" type="search" placeholder="Search sites or type an address" autocomplete="off" enterkeyhint="go">'
    +'<div id="res"></div><div id="main">'
    +'<div class="sc" id="sc">'+scoreHtml()+'</div>'
    +'<div class="duo"><a class="mini" href="#c=quiz"><div class="l">Today</div><div class="v">'+Math.min(td.n,99)+'<span style="font-size:15px;color:var(--mute);font-weight:700"> / '+goal+'</span></div><div class="pb"><i style="width:'+Math.min(100,td.n/goal*100)+'%"></i></div><div class="s">'+(td.n>=goal?'Goal reached':'questions today')+'</div></a>'
-   +'<div class="mini xp" id="xpc">'+xpHtml()+'</div></div>'
+   +'<a class="mini xp" id="xpc" href="#c=ranks">'+xpHtml()+'</a></div>'
    +planCard()
    +'<a class="hero" href="https://thulasi.psc.kerala.gov.in/thulasi/"><div class="lg"><img src="logo.png" alt=""></div><div><b>Thulasi</b><span>Login and apply</span></div><div class="go">›</div></a>';
   if(rec.length)t+='<a class="cont" style="display:flex" href="'+esc(rec[0].u)+'"><div class="tx"><small>Continue where you left off</small><b>'+esc(rec[0].t||rec[0].u)+'</b></div><div class="op">Open ›</div></a>';
@@ -684,7 +811,7 @@ function render(){
 }
 window.addEventListener('hashchange',render);
 render();
-function navDraw(){var h=location.hash.replace('#','');var cur=h==='c=jobs'?'jobs':h==='c=plan'?'plan':h.indexOf('c=quiz')===0?'quiz':(h===''||h==='/')?'home':'';
+function navDraw(){var h=location.hash.replace('#','');var cur=h==='c=jobs'?'jobs':(h==='c=plan'||h.indexOf('c=topic-')===0)?'plan':h.indexOf('c=quiz')===0?'quiz':(h===''||h==='/')?'home':'';
  var it=[['home','#','home','Home'],['jobs','#c=jobs','bell','Jobs'],['quiz','#c=quiz','target','Mock'],['plan','#c=plan','plan','Plan']];
  document.getElementById('nav').innerHTML=it.map(function(x){return '<a href="'+x[1]+'" aria-label="'+x[3]+'"'+(cur===x[0]?' class="on" aria-current="page"':'')+'>'+ic(x[2],20)+'<span>'+x[3]+'</span></a>'}).join('')+
   '<a role="button" tabindex="0" aria-label="Settings" onclick="try{PscApp.action(\'settings\')}catch(e){}">'+ic('settings',20)+'<span>Settings</span></a>'}

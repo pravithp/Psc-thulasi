@@ -38,7 +38,21 @@ public class MainActivity extends Activity {
     private static final String START_URL = "file:///android_asset/home.html";
     private static final String DESKTOP_UA =
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
-    private static final int BG = Color.parseColor("#F4F7F5");
+    private int bgColor() {
+        String t = getSharedPreferences("psc", MODE_PRIVATE).getString("theme", "");
+        boolean dark = "dark".equals(t) || ("".equals(t)
+                && (getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                == android.content.res.Configuration.UI_MODE_NIGHT_YES);
+        return dark ? Color.parseColor("#0F1512") : Color.parseColor("#F4F7F5");
+    }
+
+    private void applyThemeBg() {
+        int c = bgColor();
+        if (web != null) web.setBackgroundColor(c);
+        if (root != null) root.setBackgroundColor(c);
+        if (settingsView != null) settingsView.setBackgroundColor(c);
+    }
+
     private static final int NAV_IDLE = Color.parseColor("#C1C9BE");
     private static final int NAV_ACTIVE = Color.parseColor("#8AD98F");
 
@@ -49,6 +63,7 @@ public class MainActivity extends Activity {
     private ImageView starIcon;
     private SwipeRefreshLayout swipe;
     private WebView settingsView;
+    private FrameLayout root;
     private ImageView gear;
     private volatile boolean onHome = true;
     private volatile String curUrl;
@@ -152,7 +167,7 @@ public class MainActivity extends Activity {
         } else if (Build.VERSION.SDK_INT >= 29) {
             s.setForceDark(WebSettings.FORCE_DARK_ON);
         }
-        web.setBackgroundColor(BG);
+        web.setBackgroundColor(bgColor());
         pointer.setDark(true);
     }
 
@@ -223,8 +238,8 @@ public class MainActivity extends Activity {
         pointerOn = prefs.getBoolean("pointer_v2", false); // pointer is OFF by default
         adsOn = prefs.getBoolean("block_ads", true);
 
-        FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(BG);
+        root = new FrameLayout(this);
+        root.setBackgroundColor(bgColor());
 
         web = new WebView(this);
         WebSettings s = web.getSettings();
@@ -335,7 +350,7 @@ public class MainActivity extends Activity {
 
         // Full-screen settings page (a local page above everything)
         settingsView = new WebView(this);
-        settingsView.setBackgroundColor(BG);
+        settingsView.setBackgroundColor(bgColor());
         settingsView.getSettings().setJavaScriptEnabled(true);
         settingsView.getSettings().setTextZoom(100);
         settingsView.addJavascriptInterface(new SettingsBridge(), "PscSettings");
@@ -649,6 +664,16 @@ public class MainActivity extends Activity {
 
     /** Called only by our own local settings page. */
     private class SettingsBridge {
+        @android.webkit.JavascriptInterface
+        public String getTheme() { return getSharedPreferences("psc", MODE_PRIVATE).getString("theme", ""); }
+
+        @android.webkit.JavascriptInterface
+        public void setTheme(String t) {
+            if (!"dark".equals(t) && !"light".equals(t)) t = "";
+            getSharedPreferences("psc", MODE_PRIVATE).edit().putString("theme", t).apply();
+            runOnUiThread(() -> applyThemeBg());
+        }
+
         @android.webkit.JavascriptInterface
         public String state() {
             try {
@@ -1052,6 +1077,16 @@ public class MainActivity extends Activity {
         + "document.addEventListener('keydown',function(e){if(e.key==='Enter')grab();},true);})();";
 
     private class Bridge {
+        @android.webkit.JavascriptInterface
+        public String getTheme() { return getSharedPreferences("psc", MODE_PRIVATE).getString("theme", ""); }
+
+        @android.webkit.JavascriptInterface
+        public void setTheme(String t) {
+            if (!"dark".equals(t) && !"light".equals(t)) t = "";
+            getSharedPreferences("psc", MODE_PRIVATE).edit().putString("theme", t).apply();
+            runOnUiThread(() -> applyThemeBg());
+        }
+
         @android.webkit.JavascriptInterface
         public void action(String a) {
             runOnUiThread(() -> {

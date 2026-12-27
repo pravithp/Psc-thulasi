@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="en"><head>
+<script>(function(){var t="";try{t=PscSettings.getTheme()}catch(e){}if(!t)t=(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";document.documentElement.setAttribute("data-theme",t)})()</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Settings</title>
@@ -55,6 +56,14 @@ button.row:active{background:#eef3ee}
 .seg{background:#eceee9;border:0}.seg button.on{background:#111512;color:#fff}
 .sw{background:#cfd5cf}.sw:after{background:#fff}.sw.on{background:#15803d}.sw.on:after{background:#fff}
 .del:active{background:#fbe9e7}
+
+html[data-theme=dark]{color-scheme:dark;--bg:#0f1512;--card:#18201b;--line:#26302a;--text:#e8efe9;--mute:#8fa196}
+html[data-theme=dark],html[data-theme=dark] body{background:#0f1512!important;color:#e8efe9}
+html[data-theme=dark] .group,html[data-theme=dark] .back{background:#18201b;color:#e8efe9}
+html[data-theme=dark] .ico{background:#143222;color:#4ade80}
+html[data-theme=dark] .seg{background:#222c26}html[data-theme=dark] .seg button{color:#8fa196}html[data-theme=dark] .seg button.on{background:#15803d;color:#fff}
+html[data-theme=dark] .sw{background:#3a463f}html[data-theme=dark] .sw.on{background:#15803d}
+html[data-theme=dark] button.row:active,html[data-theme=dark] .back:active{background:#222c26}
 </style></head><body>
 
 <div class="view on" id="v-main">
