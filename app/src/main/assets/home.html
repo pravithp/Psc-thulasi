@@ -5,6 +5,7 @@
 <title>Home</title>
 <script>(function(){var t="";try{t=PscApp.getTheme()}catch(e){}if(!t)t=(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";document.documentElement.setAttribute("data-theme",t)})()</script>
 <script src="facts.js"></script>
+<script src="notes.js"></script>
 <style>
 @font-face{font-family:NotoMl;font-weight:400;src:url(fonts/ml-400.woff2) format('woff2');unicode-range:U+0D00-0D7F,U+200C-200D,U+25CC;font-display:swap}
 @font-face{font-family:NotoMl;font-weight:600;src:url(fonts/ml-600.woff2) format('woff2');unicode-range:U+0D00-0D7F,U+200C-200D,U+25CC;font-display:swap}
@@ -402,6 +403,15 @@ html[data-theme=dark] .tk .cb{border-color:#3a463f}
 html[data-theme=dark] .ap{box-shadow:none}
 html[data-theme=dark] input{border:1px solid #2a352e}
 html[data-theme=dark] .sk .av,html[data-theme=dark] .skl{background:#26302a}
+
+.nt{border-top:1px solid var(--line);padding:2px 0}.nt:first-of-type{border:0}
+.nt summary{list-style:none;cursor:pointer;padding:12px 28px 12px 0;font-weight:700;font-size:15px;position:relative;color:var(--text)}
+.nt summary::-webkit-details-marker{display:none}
+.nt summary:after{content:'';position:absolute;right:6px;top:50%;width:8px;height:8px;border-right:2px solid var(--g);border-bottom:2px solid var(--g);transform:translateY(-70%) rotate(45deg);transition:transform .2s}
+.nt[open] summary:after{transform:translateY(-30%) rotate(-135deg)}
+.nt ul{margin:0 0 12px;padding-left:18px;font-size:14px;line-height:1.65;color:var(--text)}
+.nt li{margin:0 0 7px}.nt li::marker{color:var(--g)}
+html[data-theme=dark] .nt summary:after{border-color:#4ade80}html[data-theme=dark] .nt li::marker{color:#4ade80}
 </style></head><body>
 <div id="app"></div><nav id="nav" aria-label="Main"></nav>
 <script>
@@ -526,6 +536,7 @@ function factOpen(){var f=curFact();if(!f||document.getElementById('fo'))return;
 function factClose(){var o=document.getElementById('fo');if(o)o.remove();gkDraw();scoreDraw();setTimeout(celeFlush,250)}
 function factNext(){var o=document.getElementById('fo');if(o)o.remove();window.FI=(window.FI||0)+1;factOpen()}
 function factLike(id){var l=ls('qlikes',[]),i=l.indexOf(id);if(i>=0)l.splice(i,1);else l.push(id);lsSet('qlikes',l);var b=document.getElementById('flk');b.classList.toggle('on',i<0);b.classList.remove("hp");void b.offsetWidth;if(i<0)b.classList.add("hp");try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}}
+try{fetch('https://raw.githubusercontent.com/pravithp/Psc-question/main/notes.json').then(function(r){return r.json()}).then(function(o){if(o&&typeof o==='object'&&Object.keys(o).length)lsSet('qncache',o)}).catch(function(){})}catch(e){}
 try{fetch('https://raw.githubusercontent.com/pravithp/Psc-question/main/facts.json').then(function(r){return r.json()}).then(function(a){if(Array.isArray(a)&&a.length)lsSet('qfcache',a)}).catch(function(){})}catch(e){}
 
 var GKW=['ചരിത്രം: ദേശീയ പ്രസ്ഥാനവും ഗാന്ധിജിയും','ചരിത്രം: കേരള നവോത്ഥാനവും സത്യാഗ്രഹങ്ങളും','ഭൂമിശാസ്ത്രം: ഇന്ത്യയിലെ നദികൾ, മലകൾ, മണ്ണ്, കാലാവസ്ഥ','ഭൂമിശാസ്ത്രം: കേരളത്തിലെ നദികൾ, ജില്ലകൾ, ദേശീയോദ്യാനങ്ങൾ','ഭരണഘടന: ആമുഖം, മൗലികാവകാശങ്ങൾ, നിർദ്ദേശകതത്വങ്ങൾ','ഭരണഘടന: രാഷ്ട്രപതി, ഗവർണർ, പാർലമെന്റ്','ഭരണം: സുപ്രീം കോടതി, ഹൈക്കോടതി, അനുച്ഛേദങ്ങൾ','നിയമങ്ങൾ: RTI, മനുഷ്യാവകാശം, ഉപഭോക്തൃ നിയമം, POCSO','ജീവശാസ്ത്രം: രോഗങ്ങൾ, രക്തം, ഹൃദയം','ജീവശാസ്ത്രം: കോശം, ജനിതകം, ഹോർമോണുകൾ','ഭൗതികശാസ്ത്രം: പ്രകാശം, വൈദ്യുതി, താപം, ശബ്ദം','രസതന്ത്രം: ലോഹങ്ങൾ, വാതകങ്ങൾ, ആസിഡ്-ബേസ്, ആവർത്തന പട്ടിക','ധനതത്വം: RBI, ബാങ്കിംഗ്, നികുതി, GST, പഞ്ചവത്സര പദ്ധതി','കമ്പ്യൂട്ടർ: ഇന്റർനെറ്റ്, ഹാർഡ്‌വെയർ, സോഫ്റ്റ്‌വെയർ, സൈബർ നിയമം','കല: കൃതികളും എഴുത്തുകാരും, പുരസ്കാരങ്ങൾ, കായികം','കേരള കലകൾ, സിനിമ, മെമ്മോറിയലുകൾ'];
@@ -581,14 +592,17 @@ var TOP={1:['1857-ലെ കലാപം','ഇന്ത്യൻ നാഷണൽ
 16:['കേരള കലകൾ','സിനിമ, മെമ്മോറിയലുകൾ','കലാരൂപങ്ങളും അവയുടെ പ്രത്യേകതകളും']};
 var TCAT=['ചരിത്രം','കേരളം','ഭൂമിശാസ്ത്രം','ഭൂമിശാസ്ത്രം','ഭരണഘടന','ഭരണഘടന','ഭരണഘടന','ഭരണഘടന','ശാസ്ത്രം','ശാസ്ത്രം','ശാസ്ത്രം','ശാസ്ത്രം','ജനറൽ','കമ്പ്യൂട്ടർ','ജനറൽ','കേരളം'];
 var TIPS={m:['ഈ തരത്തിലെ സൂത്രവാക്യങ്ങൾ എഴുതി പഠിക്കുക','5 ഉദാഹരണങ്ങൾ നോക്കി ചെയ്യുക','10 ചോദ്യം സമയം വെച്ച് ചെയ്യുക','തെറ്റിയവ നോട്ടിൽ എഴുതുക'],e:['നിയമങ്ങൾ ഒരു തവണ വായിക്കുക','ഉദാഹരണ വാക്യങ്ങൾ എഴുതി നോക്കുക','10 വാക്യം പരിശീലിക്കുക','തെറ്റിയവ നോട്ടിൽ എഴുതുക'],l:['വ്യാകരണ നിയമം വായിക്കുക','ഉദാഹരണങ്ങൾ എഴുതി പഠിക്കുക','10 ചോദ്യം പരിശീലിക്കുക','തെറ്റിയവ നോട്ടിൽ എഴുതുക'],c:['സംസ്ഥാന, ദേശീയ, അന്തർദേശീയ വാർത്തകൾ','പുരസ്കാരങ്ങൾ, നിയമനങ്ങൾ','കായികം, ശാസ്ത്രം','ദിവസവും 5 മിനിറ്റ് മതി']};
+function noteKey(w,i){return i===0?(w<=16?'gk'+w:null):i===1?'m'+((w-1)%20+1):i===2?'e'+((w-1)%12+1):i===3?'l'+((w-1)%10+1):'ca'}
+function notesFor(w,i){var k=noteKey(w,i);if(!k)return null;var a=window.NOTES||{},c=ls('qncache',null);var n=(c&&c[k])?c[k]:a[k];return(n&&n.length)?n:null}
+function notesHtml(n){return n.map(function(x,k){return '<details class="nt"'+(k===0?' open':'')+'><summary>'+esc(x.t)+'</summary><ul>'+x.p.map(function(p){return '<li>'+esc(p)+'</li>'}).join('')+'</ul></details>'}).join('')}
 function topicView(w,i){var t=planTopics(w)[i],bul,cat,fx='';
  if(i===0){if(w<=16){bul=TOP[w];cat=TCAT[w-1]}else{bul=['ഇതുവരെ പഠിച്ച എല്ലാ GK വിഷയങ്ങളും','തെറ്റിയ മോക്ക് ടെസ്റ്റ് ചോദ്യങ്ങൾ വീണ്ടും നോക്കുക'];cat='All'}}
  else if(i===1){bul=TIPS.m;cat='മാത്സ്'}else if(i===2){bul=TIPS.e;cat='English'}else if(i===3){bul=TIPS.l;cat='മലയാളം'}else{bul=TIPS.c;cat='ജനറൽ'}
  var all=facts().filter(function(f){return f.tag===cat}).slice(0,4);
  if(all.length)fx='<div class="sec">Quick facts</div><div class="card">'+all.map(function(f){return '<div class="xl" style="display:block;font-size:14px;line-height:1.5">'+esc(f.text)+'</div>'}).join('')+'</div>';
- var n=QZ.all.length?QZ.all:jp('getQuestions'),cnt=n.filter(function(q){return cat==='All'||q.category===cat}).length;
+ var nt=notesFor(w,i),n=QZ.all.length?QZ.all:jp('getQuestions'),cnt=n.filter(function(q){return cat==='All'||q.category===cat}).length;
  document.getElementById('app').innerHTML='<div class="top"><button class="back" aria-label="Back" onclick="history.back()">‹</button><div><h1 style="font-size:18px;line-height:1.3">'+esc(t)+'</h1><small>Week '+w+' · '+PT[i][0]+' · '+PT[i][1]+' min</small></div></div>'+
-  '<div class="card"><div class="stt"><span>WHAT TO STUDY</span></div>'+bul.map(function(b,k){return '<div class="xl"><span class="mn2">'+(k+1)+'</span><span style="flex:1">'+esc(b)+'</span></div>'}).join('')+'</div>'+fx+
+  (nt?'<div class="card"><div class="stt"><span>STUDY NOTES</span></div>'+notesHtml(nt)+'</div>':'<div class="card"><div class="stt"><span>WHAT TO STUDY</span></div>'+bul.map(function(b,k){return '<div class="xl"><span class="mn2">'+(k+1)+'</span><span style="flex:1">'+esc(b)+'</span></div>'}).join('')+'</div>')+fx+
   '<button class="more" style="background:var(--g);color:#fff;margin-top:14px" onclick="QZ.cat=\''+cat.replace(/'/g,"\\'")+'\';location.hash=\'c=quiz\'">Practice '+(cat==='All'?'all topics':esc(cat))+(cnt?' ('+cnt+' questions)':'')+'</button>'}
 function trophyHtml(sz){return '<div class="rays"><svg class="trs" width="'+sz+'" height="'+sz+'" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="tg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde047"/><stop offset="1" stop-color="#d97706"/></linearGradient></defs><path d="M18 8h28v14c0 8-6 14-14 14S18 30 18 22z" fill="url(#tg)"/><path d="M18 12H9c0 8 3 13 10 14M46 12h9c0 8-3 13-10 14" fill="none" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/><rect x="29" y="36" width="6" height="9" fill="#d97706"/><path d="M20 54c0-5 5-9 12-9s12 4 12 9z" fill="url(#tg)"/><rect x="18" y="52" width="28" height="5" rx="2" fill="#b45309"/><path d="M23 12v10c0 4 2 7 5 9" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2.5" stroke-linecap="round"/></svg><i class="st s1"></i><i class="st s2"></i><i class="st s3"></i><i class="st s4"></i></div>'}
 var QZ={all:[],cat:'All',round:[],i:0,ok:0,bad:0,miss:0,streak:0,locked:false,log:[],tm:null,sec:20};

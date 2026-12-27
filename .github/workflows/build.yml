@@ -38,6 +38,9 @@ jobs:
           curl -fsSL https://raw.githubusercontent.com/pravithp/Psc-question/main/facts.json -o /tmp/f.json \
             && python3 -c "import json;d=json.load(open('/tmp/f.json'));assert len(d)>0;open('app/src/main/assets/facts.js','w',encoding='utf-8').write('window.FACTS='+json.dumps(d,ensure_ascii=False)+';')" \
             || echo "Using the facts file already in the app"
+          curl -fsSL https://raw.githubusercontent.com/pravithp/Psc-question/main/notes.json -o /tmp/n.json \
+            && python3 -c "import json;d=json.load(open('/tmp/n.json'));assert len(d)>0;open('app/src/main/assets/notes.js','w',encoding='utf-8').write('window.NOTES='+json.dumps(d,ensure_ascii=False)+';')" \
+            || echo "Using the notes file already in the app"
 
       - name: Build debug APK
         env:
