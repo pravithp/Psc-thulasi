@@ -418,6 +418,27 @@ html[data-theme=dark] .nt summary:after{border-color:#4ade80}html[data-theme=dar
 .lt{font-size:18px;line-height:1.4;margin:8px 0 6px;font-weight:800;color:var(--text)}
 .lp{margin:0;padding-left:22px;font-size:15px;line-height:1.7;color:var(--text)}.lp li{margin:0 0 10px}.lp li::marker{color:var(--g);font-weight:700}
 html[data-theme=dark] .lp li::marker{color:#4ade80}
+.mk{border-top:1px solid #edf1ee;padding:12px 0}.mk:first-of-type{border:0;padding-top:2px}.mk:last-of-type{padding-bottom:2px}
+.mk .mh2{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
+.mk .st2{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px}
+.mk .st2.bad{background:#fbe3e0;color:#7a1710}
+.mk .st2.miss{background:#fdebc5;color:#7a4e00}
+.mk .mq{font-size:14.5px;font-weight:650;line-height:1.4;color:var(--text)}
+.mk .ma{font-size:13.5px;margin-top:5px;line-height:1.4}
+.mk .ma.bad{color:#b3261e;text-decoration:line-through;opacity:.9}
+.mk .ma.ok{color:var(--g);font-weight:650}
+.mkc{display:flex;align-items:center;gap:12px;background:#fef3c7;border:1px solid #fde68a;border-radius:24px;padding:14px 16px;margin-top:12px}
+.mkc .tx{flex:1;min-width:0}.mkc b{display:block;font-size:15px;color:var(--text)}.mkc small{display:block;font-size:12.5px;color:#7a4e00}
+.mkc .go2{border:0;border-radius:99px;background:#b45309;color:#fff;font:inherit;font-size:13px;font-weight:700;padding:0 16px;min-height:40px;flex:none}
+.mkc .x2{width:36px;height:36px;border:0;border-radius:50%;background:none;color:#7a4e00;font-size:17px;flex:none;padding:0}
+html[data-theme=dark] .mk{border-color:#26302a}
+html[data-theme=dark] .mk .st2.bad{background:#3a1f1d;color:#fecaca}
+html[data-theme=dark] .mk .st2.miss{background:#3a2e0d;color:#fde68a}
+html[data-theme=dark] .mk .ma.bad{color:#fca5a5}
+html[data-theme=dark] .mk .ma.ok{color:#4ade80}
+html[data-theme=dark] .mkc{background:#2b2410;border-color:#4a3d14}
+html[data-theme=dark] .mkc small,html[data-theme=dark] .mkc .x2{color:#fde68a}
+html[data-theme=dark] .mkc .go2{background:#d97706;color:#fff}
 </style></head><body>
 <div id="app"></div><nav id="nav" aria-label="Main"></nav>
 <script>
@@ -509,7 +530,7 @@ function scoreHtml(){var r=SR,a=winStats(r,0),b=winStats(r,r),st=ls('qstats',{to
  return '<div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="t">Study score · '+r+' days</div><div class="big">'+(acc===null?'--':acc+'%')+dl+'</div></div>'+
   '<div class="rg"><button class="'+(r===7?'on':'')+'" onclick="SR=7;scoreDraw()">7d</button><button class="'+(r===30?'on':'')+'" onclick="SR=30;scoreDraw()">30d</button></div></div>'+
   (a.n?sparkSvg(a.pts):'<div class="em">Answer a few mock test questions to see your score here.</div>')+
-  '<div class="ft"><a href="#c=ranks" aria-label="Open ranks" style="display:flex;align-items:center;gap:6px;min-height:36px">'+badge(lvInfo().i,20)+'<b class="lvn">'+lvInfo().name+'</b>'+(sk?' · '+ic('flame',13)+' '+sk+(sk===1?' day streak':' day streak'):'')+'</a><span class="pl">'+a.n+' Qs</span></div>'}
+  '<div class="ft"><a href="#c=ranks" aria-label="Open ranks" style="display:flex;align-items:center;gap:6px;min-height:36px">'+badge(lvInfo().i,20)+'<b class="lvn">'+lvInfo().name+'</b>'+(sk?' · '+ic('flame',13)+' '+sk+' day streak':'')+'</a><span class="pl">'+a.n+' Qs</span></div>'}
 function scoreDraw(){var e=document.getElementById('sc');if(e)e.innerHTML=scoreHtml();var x=document.getElementById('xpc');if(x)x.innerHTML=xpHtml()}
 function xpHtml(){var L=lvInfo();return '<div class="l">Rank</div><div class="v" style="font-size:22px;line-height:1.3;display:flex;align-items:center;gap:8px">'+badge(L.i,30)+L.name+'</div><div class="pb"><i style="width:'+L.pct+'%"></i></div><div class="s">'+L.xp+' XP'+(L.next?' · '+L.left+' to '+L.next:' · top rank')+'</div>'}
 var TIERS=[{n:'Bronze',min:0,a:'#e0a76a',b:'#8c5a2b'},{n:'Silver',min:300,a:'#e2e8f0',b:'#8a99ad'},{n:'Gold',min:800,a:'#fde047',b:'#d97706'},{n:'Platinum',min:1500,a:'#67e8f9',b:'#0e7490'},{n:'Diamond',min:2500,a:'#93c5fd',b:'#4f46e5'},{n:'Master',min:4000,a:'#d8b4fe',b:'#7e22ce'},{n:'Grandmaster',min:6000,a:'#fda4af',b:'#be123c'},{n:'Legend',min:10000,a:'#fde047',b:'#14532d'}];
@@ -624,7 +645,12 @@ function topicView(w,i,d){var t=planTopics(w)[i],bul,cat,fx='';
  var dt=document.getElementById('dt');if(dt)dt.onclick=function(e){var k=e.target.dataset&&e.target.dataset.d;if(k===undefined)return;topicView(w,i,+k);window.scrollTo(0,0)}}
 function topicPractice(){QZ.cat=window._tcat;QZ.topic=window._tq||null;location.hash='c=quiz'}
 function trophyHtml(sz){return '<div class="rays"><svg class="trs" width="'+sz+'" height="'+sz+'" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="tg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde047"/><stop offset="1" stop-color="#d97706"/></linearGradient></defs><path d="M18 8h28v14c0 8-6 14-14 14S18 30 18 22z" fill="url(#tg)"/><path d="M18 12H9c0 8 3 13 10 14M46 12h9c0 8-3 13-10 14" fill="none" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/><rect x="29" y="36" width="6" height="9" fill="#d97706"/><path d="M20 54c0-5 5-9 12-9s12 4 12 9z" fill="url(#tg)"/><rect x="18" y="52" width="28" height="5" rx="2" fill="#b45309"/><path d="M23 12v10c0 4 2 7 5 9" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2.5" stroke-linecap="round"/></svg><i class="st s1"></i><i class="st s2"></i><i class="st s3"></i><i class="st s4"></i></div>'}
-var QZ={all:[],topic:null,cat:'All',round:[],i:0,ok:0,bad:0,miss:0,streak:0,locked:false,log:[],tm:null,sec:20};
+var QZ={all:[],topic:null,mistakeMode:false,cat:'All',round:[],i:0,ok:0,bad:0,miss:0,streak:0,locked:false,log:[],tm:null,sec:20};
+function qKey(q){return q.id!==undefined?'id:'+q.id:'q:'+q.question}
+function getMistakes(){var a=ls('qmistakes',[]);return Array.isArray(a)?a:[]}
+function saveMistake(q){var a=getMistakes(),k=qKey(q);a=a.filter(function(x){return qKey(x)!==k});a.unshift(q);if(a.length>50)a=a.slice(0,50);lsSet('qmistakes',a)}
+function clearMistake(q){var a=getMistakes(),k=qKey(q),n=a.filter(function(x){return qKey(x)!==k});if(n.length!==a.length)lsSet('qmistakes',n)}
+function mistakeStart(){var m=getMistakes();if(!m.length)return;QZ.mistakeMode=true;QZ.topic=null;QZ.round=shuf(m).slice(0,10);QZ.i=0;QZ.ok=0;QZ.bad=0;QZ.miss=0;QZ.streak=0;QZ.log=[];quizQ()}
 function ls(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function stopTimer(){if(QZ.tm){clearInterval(QZ.tm);QZ.tm=null}}
@@ -636,31 +662,35 @@ function topicStats(st){var best=null,worst=null;
     if(!best||r>best.r)best={c:c,r:r};if(!worst||r<worst.r)worst={c:c,r:r}});
   return{best:best,worst:worst}}
 function quizMenu(){
-  stopTimer();QZ.sec=ls('qtime',20);
-  var app=document.getElementById('app'),st=ls('qstats',{tests:0,ok:0,total:0,cats:{}});
+  stopTimer();QZ.sec=ls('qtime',20);QZ.mistakeMode=false;
+  var app=document.getElementById('app'),st=ls('qstats',{tests:0,ok:0,total:0,cats:{}}),mk=getMistakes();
   if(qCats().indexOf(QZ.cat)<0)QZ.cat='All';
   var statHtml='';
   if(st.tests){var ts=topicStats(st),w=winStats(7,0),mx=1,days=['S','M','T','W','T','F','S'],bars='',pk=-1,pv=-1;
     for(var i=0;i<7;i++){if(w.pts[i]!==null&&w.pts[i]>pv){pv=w.pts[i];pk=i}}
     for(var j=0;j<7;j++){var dd=new Date();dd.setDate(dd.getDate()-(6-j));var v=w.pts[j];bars+='<div'+(j===pk?' class="pk"':'')+'><i style="height:'+(v===null?6:Math.max(8,Math.round(v*54)))+'px"></i>'+days[dd.getDay()]+'</div>'}
     var tp=Object.keys(st.cats).filter(function(c){return st.cats[c].total>0}).sort(function(a,b){return st.cats[b].ok/st.cats[b].total-st.cats[a].ok/st.cats[a].total}).map(function(c){var x=st.cats[c],r=Math.round(x.ok/x.total*100);return '<div class="tp"><div class="r"><span>'+esc(c)+'</span><em>'+r+'%</em></div><div class="pb"><i style="width:'+r+'%;'+(r<50?'background:#f59e0b':'')+'"></i></div></div>'}).join('');
-    statHtml='<div class="card" style="margin-top:12px"><div class="stt"><span>'+ic('chart',15)+' YOUR STATS</span><button class="clr" style="min-height:36px;padding:6px 14px;background:var(--soft)" onclick="lsSet(\'qstats\',null);lsSet(\'qhist\',null);quizMenu()">Reset</button></div>'+
+    statHtml='<div class="card" style="margin-top:12px"><div class="stt"><span>'+ic('chart',15)+' YOUR STATS</span><button class="clr" style="min-height:36px;padding:6px 14px;background:var(--soft)" onclick="if(confirm(\'Reset all mock test stats and history?\')){lsSet(\'qstats\',null);lsSet(\'qhist\',null);quizMenu()}">Reset</button></div>'+
      '<div class="two"><div class="box"><small>Total tests</small><b>'+(st.tests<10?'0':'')+st.tests+'</b></div><div class="box g"><small>Accuracy</small><b>'+Math.round(st.ok/Math.max(1,st.total)*100)+'%</b></div></div>'+
      '<div class="ds" style="margin-top:14px;display:flex;justify-content:space-between"><span>Weekly accuracy</span>'+(pk>=0?'<b style="color:var(--g)">Peak: '+Math.round(pv*100)+'%</b>':'')+'</div><div class="wk">'+bars+'</div>'+tp+
      (ts.worst&&ts.worst.c!==(ts.best&&ts.best.c)?'<div class="ds" style="margin-top:12px">Needs practice: <b style="color:#b45309">'+esc(ts.worst.c)+'</b> ('+Math.round(ts.worst.r*100)+'%)</div>':'')+'</div>'}
+  var mkHtml=mk.length?'<div class="mkc"><div class="tx"><b>Revise mistakes</b><small>'+mk.length+' saved '+(mk.length===1?'question':'questions')+' · cleared when answered right</small></div><button class="go2" id="qmk">Practice</button><button class="x2" id="qmkc" aria-label="Clear saved mistakes">\u2715</button></div>':'';
   app.innerHTML='<div class="top"><button class="back" aria-label="Back" onclick="history.back()">‹</button><h1>Mock test</h1></div>'+
-   '<div class="mh"><span class="ti">'+ic('timer',24)+'</span><div><b>'+QZ.all.length+' questions</b><span>10 per test · '+QZ.sec+'s each · instant feedback</span></div></div>'+statHtml+
+   '<div class="mh"><span class="ti">'+ic('timer',24)+'</span><div><b>'+QZ.all.length+' questions</b><span>10 per test · '+QZ.sec+'s each · instant feedback</span></div></div>'+mkHtml+statHtml+
    (QZ.topic?'<div class="sec">Practice</div><div class="chips"><div class="chip on" id="qtc">Lesson questions \u2715</div></div>':'')+'<div class="sec">Topic</div><div class="chips" id="qc">'+qCats().map(function(c){return '<div class="chip'+(c===QZ.cat?' on':'')+'" data-k="'+esc(c)+'">'+esc(c)+'</div>'}).join('')+'</div>'+
    '<div class="sec">Time per question</div><div class="chips" id="qt">'+[10,20,30,45].map(function(t){return '<div class="chip'+(t===QZ.sec?' on':'')+'" data-t="'+t+'">'+t+'s</div>'}).join('')+'</div>'+
    '<button class="more" id="qs" style="background:#15803d;color:#fff;margin-top:14px">Start test</button>';
+  var qmk=document.getElementById('qmk');if(qmk)qmk.onclick=mistakeStart;
+  var qmkc=document.getElementById('qmkc');if(qmkc)qmkc.onclick=function(){if(confirm('Clear all saved mistakes?')){lsSet('qmistakes',[]);quizMenu()}};
   document.getElementById('qc').onclick=function(e){var k=e.target.dataset&&e.target.dataset.k;if(!k)return;QZ.cat=k;QZ.topic=null;quizMenu()};
   var qtc=document.getElementById('qtc');if(qtc)qtc.onclick=function(){QZ.topic=null;quizMenu()};
   document.getElementById('qt').onclick=function(e){var t=e.target.dataset&&e.target.dataset.t;if(!t)return;lsSet('qtime',+t);quizMenu()};
   document.getElementById('qs').onclick=quizStart;
 }
 function quizStart(){
+  if(QZ.mistakeMode){mistakeStart();return}
   var pool=QZ.all.filter(function(q){return QZ.cat==='All'||q.category===QZ.cat});
-  if(QZ.topic){var tp=QZ.all.filter(function(q){return q.topic&&q.topic.indexOf(QZ.topic)===0});if(tp.length>=3)pool=tp}
+  if(QZ.topic){var tp=QZ.all.filter(function(q){return q.topic&&q.topic.indexOf(QZ.topic)===0});if(tp.length>=1)pool=tp}
   if(!pool.length)return;
   QZ.round=shuf(pool).slice(0,10);QZ.i=0;QZ.ok=0;QZ.bad=0;QZ.miss=0;QZ.streak=0;QZ.log=[];quizQ();
 }
@@ -684,12 +714,12 @@ function quizQ(){
 }
 function qAnswer(b){
   if(QZ.locked)return;QZ.locked=true;stopTimer();
-  var q=QZ.round[QZ.i],n=QZ.round.length,res;
+  var q=QZ.round[QZ.i],n=QZ.round.length,res,chosen=null,correct=q.options[q.answer];
   [].forEach.call(document.querySelectorAll('.opt'),function(x){if(x.dataset.ok==='1')x.classList.add('ok')});
-  if(!b){res='miss';QZ.miss++;QZ.streak=0}
-  else if(b.dataset.ok==='1'){res='ok';QZ.ok++;QZ.streak++}
-  else{res='bad';b.classList.add('bad');QZ.bad++;QZ.streak=0}
-  QZ.log.push({c:q.category,r:res});bumpToday();bumpHist(res==='ok');if(res==='ok')addXP(10);
+  if(!b){res='miss';QZ.miss++;QZ.streak=0;saveMistake(q)}
+  else if(b.dataset.ok==='1'){res='ok';QZ.ok++;QZ.streak++;clearMistake(q)}
+  else{res='bad';chosen=b.textContent;b.classList.add('bad');QZ.bad++;QZ.streak=0;saveMistake(q)}
+  QZ.log.push({c:q.category,r:res,q:q.question,chosen:chosen,correct:correct});bumpToday();bumpHist(res==='ok');if(res==='ok')addXP(10);
   fx(res);
   document.getElementById('qn').innerHTML='<button class="more" id="qx" style="background:#15803d;color:#fff">'+(QZ.i+1<n?'Next':'See result')+'</button>';
   document.getElementById('qx').onclick=function(){QZ.i++;QZ.i<n?quizQ():quizEnd()};
@@ -721,15 +751,18 @@ function quizEnd(){
   var best=ls('qbest',0);if(QZ.ok>best)lsSet('qbest',QZ.ok);
   var top=null;Object.keys(cats).forEach(function(c){var q=cats[c].ok/cats[c].total;if(!top||q>top.r||(q===top.r&&cats[c].total>cats[top.c].total))top={c:c,r:q}});
   var rows=Object.keys(cats).map(function(c){var x=cats[c];return '<div style="display:flex;align-items:center;gap:10px;margin:9px 0;font-size:13.5px"><span style="width:96px;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(c)+'</span><div class="qbar" style="flex:1;margin:0"><i style="width:'+(x.ok/x.total*100)+'%"></i></div><span style="width:34px;text-align:right;color:var(--mute)">'+x.ok+'/'+x.total+'</span></div>'}).join('');
+  var missed=QZ.log.filter(function(l){return l.r!=='ok'});
+  var rev=missed.length?'<div class="qcard"><div class="qtag">REVIEW MISTAKES ('+missed.length+')</div>'+missed.map(function(l){return '<div class="mk"><div class="mh2"><span class="tag">'+esc(l.c)+'</span><span class="st2 '+l.r+'">'+(l.r==='miss'?'Time up':'Wrong')+'</span></div><div class="mq">'+esc(l.q)+'</div>'+(l.chosen!==null?'<div class="ma bad">\u2717 '+esc(l.chosen)+'</div>':'')+'<div class="ma ok">\u2713 '+esc(l.correct)+'</div></div>'}).join('')+'</div>':'<div class="qcard"><div class="qtag">REVIEW</div><div class="ds">No mistakes this test!</div></div>';
+  var canAgain=!QZ.mistakeMode||getMistakes().length>0;
   document.getElementById('app').innerHTML='<div class="top"><button class="back" aria-label="Back" onclick="quizMenu()">‹</button><h1>Result</h1></div>'+
    '<div class="qcard" style="text-align:center;padding:26px 20px"><div class="qbig" style="color:#15803d">'+(r>=.7?trophyHtml(96):ic(r>=.5?'thumb':'book',52))+'</div><div style="font-size:40px;font-weight:800;margin:6px 0">'+QZ.ok+' / '+n+'</div><div class="ds" style="font-size:15px">'+Math.round(r*100)+'% correct · '+(r>=.8?'അഭിനന്ദനങ്ങൾ!':r>=.5?'നല്ലത്, ഇനിയും മെച്ചപ്പെടുത്താം':'കൂടുതൽ പരിശീലിക്കാം')+'</div></div>'+
    '<div style="display:flex;gap:10px;margin-bottom:12px">'+
     '<div class="qcard st" style="background:#1b4d2b;color:#b6f2b9"><b>'+QZ.ok+'</b><span>Correct</span></div>'+
     '<div class="qcard st" style="background:#5c2a2a;color:#ffd8d4"><b>'+QZ.bad+'</b><span>Wrong</span></div>'+
     '<div class="qcard st" style="background:#5a4300;color:#ffdea0"><b>'+QZ.miss+'</b><span>Time up</span></div></div>'+
-   '<div class="qcard"><div class="qtag">BY TOPIC</div>'+rows+(top?'<div class="ds" style="margin-top:10px">Best topic this test: <b style="color:#15803d">'+esc(top.c)+'</b> ('+cats[top.c].ok+'/'+cats[top.c].total+')</div>':'')+'</div>'+
-   '<button class="more" id="qa" style="background:#15803d;color:#fff">Take another test</button><button class="more" onclick="quizMenu()">Change topic / time</button>';
-  document.getElementById('qa').onclick=quizStart;
+   '<div class="qcard"><div class="qtag">BY TOPIC</div>'+rows+(top?'<div class="ds" style="margin-top:10px">Best topic this test: <b style="color:#15803d">'+esc(top.c)+'</b> ('+cats[top.c].ok+'/'+cats[top.c].total+')</div>':'')+'</div>'+rev+
+   (canAgain?'<button class="more" id="qa" style="background:#15803d;color:#fff">'+(QZ.mistakeMode?'Practice remaining mistakes':'Take another test')+'</button>':'')+'<button class="more" onclick="quizMenu()">Change topic / time</button>';
+  var qa=document.getElementById('qa');if(qa)qa.onclick=quizStart;
   setTimeout(celeFlush,1300);
   if(r>=.7)document.querySelector('.qcard').classList.add('cele');
 }
